@@ -1,0 +1,1045 @@
+import React, { useState, useEffect } from 'react';
+import { Heart, BookOpen, ArrowRight, ArrowLeft, RotateCcw, Home, Sparkles, ChevronRight, List } from 'lucide-react';
+
+// --- DATA EXTRACTION & ORGANIZATION ---
+// Reorganized into Chapters -> Parts (Problems) -> Cards
+const flashcardsData = [
+  {
+    id: 1,
+    title: "Chapter 1",
+    subtitle: "Overview of Government Accounting",
+    parts: [
+      {
+        id: "1-1",
+        title: "Problem 1-1: True or False",
+        cards: [
+          { q: "Compared to the accounting for business entities, government accounting places greater emphasis on the sources and utilization of government funds and the management's stewardship over government resources.", a: "True" },
+          { q: "Taxes are the main source of funds of the government.", a: "True" },
+          { q: "Other sources of funds of the government include fees, borrowings, and grants from other governments and international bodies.", a: "True" },
+          { q: "Currently, the financial reporting of government entities is based on NGAS.", a: "False\n(It is based on GAM for NGAs)" },
+          { q: "The principles used in the financial reporting of government entities are very unique that only a very few of these principles are similar to those that are applied to business entities.", a: "False\n(Many principles are similar to PFRSs)" },
+          { q: "The principles in the GAM for NGAs are similar to the principles in the PFRSs.", a: "True" },
+          { q: "The GAM for NGAs is promulgated by the Philippine Congress under the authority conferred to it under the Philippine Constitution.", a: "False\n(Promulgated by the Commission on Audit / COA)" },
+          { q: "A unique financial reporting requirement of government entities is the use of fund cluster accounting. Under fund cluster accounting, separate books and reports are prepared for each type of fund held by a government entity.", a: "True" },
+          { q: "The GAM for NGAs is promulgated primarily to harmonized government accounting standards with the U.S. GAAP.", a: "False\n(Harmonized with International Public Sector Accounting Standards / IPSAS)" },
+          { q: "An item is recognized as an asset if it meets both the 'probable' future economic benefits' and 'reliable measurement' criteria, regardless of whether the item is a resource controlled arising from past events.", a: "False\n(Must be a resource controlled arising from past events)" }
+        ]
+      },
+      {
+        id: "1-2",
+        title: "Problem 1-2: Multiple Choice",
+        cards: [
+          { q: "Which of the following is a unique requirement of government accounting that is not required in the accounting for business entities?\na. The use of double-entry recording system\nb. The use of single-entry recording system\nc. The use of accrual basis of accounting\nd. The presentation of budget information in the financial statements", a: "d. The presentation of budget information in the financial statements" },
+          { q: "What is the legal basis of the COA in promulgating the GAM for NGAs?\na. PD 1445 State Audit Code of the Philippines\nb. The Philippine Constitution\nc. RA 9298 The Philippine Accountancy Act of 2004\nd. Philippine Public Sector Accounting Standards", a: "b. The Philippine Constitution" },
+          { q: "Which of the following is tasked in keeping the general accounts of the government, supporting vouchers, and other documents?\na. COA\nb. DBM\nc. NGAs\nd. Congress", a: "a. COA" },
+          { q: "The Bureau of Treasury (BTR) is responsible for\na. promulgating accounting and auditing rules and regulations.\nb. the formulation and implementation of the national budget...\nc. receiving and keeping national funds and managing and controlling the disbursements thereof.\nd. directly implementing the projects of the government.", a: "c. receiving and keeping national funds and managing and controlling the disbursements thereof." },
+          { q: "According to the GAM for NGAs, the basis of accounting to be applied by government entities is the\na. Cash basis\nb. Accrual basis\nc. Modified accrual basis\nd. Any of these as a policy choice", a: "b. Accrual basis" },
+          { q: "Government resources must be utilized efficiently and effectively in accordance with the law. According to P.D. No. 1445, who is directly responsible in implementing this policy?\na. All employees who are entrusted...\nb. The head of the government agency.\nc. The COA.\nd. All elected officials.", a: "b. The head of the government agency." },
+          { q: "The transfer of government funds from one officer to another requires the prior authorization of the\na. Commission on Audit\nb. Head of Agency\nc. The President of the Republic of the Philippines\nd. Bureau of Treasury", a: "a. Commission on Audit" },
+          { q: "Mr. A, a government employee... was instructed by Mr. B, a politician to release funds for the acquisition of a car as a birthday gift... To relieve Mr. A from any liability, what should Mr. A do?\na. Mr. A shall not release the fund but rather notify Mr. B, in writing, that his instruction is illegal.", a: "a. Mr. A shall not release the fund but rather notify Mr. B, in writing, that his instruction is illegal." },
+          { q: "Mr. C, a government employee... has lost the government funds entrusted to him in a force majeure. What should Mr. C do to relieve him from liability?\na. notify the Head of Agency within 30 days\nb. immediately notify COA within 30 days\nc. notify Bureau of Treasury within 30 days\nd. keep the event a secret", a: "b. Mr. C should immediately notify COA within 30 days" },
+          { q: "These refer to the attributes that make information useful to users.\na. Usefulness characteristics\nb. Quantitative characteristics\nc. Qualitative characteristics\nd. Fundamental principles", a: "c. Qualitative characteristics" },
+          { q: "Information loses this qualitative characteristic if it is not reported on a timely basis.\na. Relevance\nb. Reliability\nc. Neutrality\nd. Materiality", a: "a. Relevance" },
+          { q: "Which of the following qualitative characteristics does an entity most likely would need to make some tradeoffs?\na. Faithful Representation and Substance Over Form\nb. Materiality and Relevance\nc. Relevance and Reliability\nd. Understandability and Comparability", a: "c. Relevance and Reliability" },
+          { q: "An entity recognizes an estimated loss from the decline in value of a property. Which of the following is most likely the qualitative characteristic being applied by the entity?\na. Reliability\nb. Substance over Form\nc. Faithful representation\nd. Prudence", a: "d. Prudence" },
+          { q: "Which of the following is not one of the fund clusters of a government entity?\na. Regular Agency Fund\nb. Foreign Assisted Projects Fund\nc. Special Account-Locally Funded\nd. Business Related Funds\ne. Petty Cash Fund", a: "e. Petty Cash Fund" },
+          { q: "To achieve a proper balance between relevance and reliability, the overriding consideration is\na. how users' needs are best satisfied.\nb. relevance is always more important that reliability.\nc. reliability is always more important than relevance.\nd. greater weight shall be given to relevance compared to reliability.", a: "a. how users' needs are best satisfied." }
+        ]
+      },
+      {
+        id: "1-3",
+        title: "Problem 1-3: For Classroom Discussion",
+        cards: [
+          { q: "How does government accounting differ from the accounting for business entities?\n\n(Choose the correct statement)", a: "c. Government accounting places greater emphasis on sources and utilization of funds in accordance with the law and management's stewardship over government resources entrusted to the entity." },
+          { q: "Which of the following is not a source of revenue for the government?\na. Taxes\nb. Fees collected by government agencies\nc. Grants and donations\nd. Contract price on government contracts awarded to private companies.", a: "d. Contract price on government contracts awarded to private companies." },
+          { q: "Entity A (a government agency) is entrusted with government resources. According to P.D. 1445, who is directly responsible for the efficient and effective utilization of these resources?\na. The government employees\nb. The Head of Entity A.\nc. The COA staff\nd. The Foot of Entity A.", a: "b. The Head of Entity A." },
+          { q: "Which of the following is not charged with government accounting responsibility under the GAM for NGAs?\na. COA\nb. DBM\nc. NGAs\nd. House of Representatives", a: "d. House of Representatives" },
+          { q: "The Department of Budget and Management (DBM) is responsible for", a: "b. the formulation and implementations of the national budget with the goal of attaining the nation's socio-economic objectives." },
+          { q: "Which of the following is not one of the objectives of the GAM for NGAs?", a: "d. to update government accounting standards to be consistent with the provisions of U.S. GAAP." },
+          { q: "All of the following are requirements peculiar to a government entity. Which is not?\na. Presenting budget information\nb. Fund cluster accounting.\nc. Incorporating budgetary controls in the financial reporting system.\nd. Accrual basis of accounting.", a: "c. Incorporating budgetary controls in the financial reporting system." },
+          { q: "Which of the following qualitative characteristics is improved when information is reported on a timely basis?", a: "a. Relevance" },
+          { q: "The best estimate for a loss is P100,000. However, the entity deliberately overstated the loss to P200,000. Which of the following qualitative characteristics is violated?", a: "b. Reliability" },
+          { q: "Which of the following financial statements is peculiar to a government entity?\na. Balance Sheet\nb. Statement of Cash Flows\nc. Statement of Comparison of Budget and Actual Amounts\nd. Statement of Changes in Equity", a: "c. Statement of Comparison of Budget and Actual Amounts" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: "Chapter 2",
+    subtitle: "The Budget Process",
+    parts: [
+      {
+        id: "2-1",
+        title: "Problem 1-1: True or False",
+        cards: [
+          { q: "The budget preparation in the Philippines uses a 'bottom-up' approach. Under this approach, the budget preparation starts from the highest levels of the government down to the lowest levels.", a: "False" },
+          { q: "An entity prepares its budget by simply rolling-over the budget in the previous year and adjusting each line item by 10% increment to reflect inflation. This process is described as zero-based budgeting.", a: "False" },
+          { q: "After the budget call from the DBM, the proposed budget of various agencies are submitted to the Office of the President for review.", a: "False" },
+          { q: "An entity can incur obligations after receiving notice of its appropriation but before receiving the allotment.", a: "False" },
+          { q: "Budget deliberations in the Congress start in the House of Senate.", a: "False" },
+          { q: "A government entity must first receive an allotment before it can incur obligations.", a: "True" },
+          { q: "A government entity can make disbursements even before it receives a disbursement authority.", a: "False" },
+          { q: "Appropriation is also called obligational authority.", a: "False" },
+          { q: "The Notice of Cash Allocation (NCA) is an authority issued by the DBM to central, regional and provincial offices and operating units to cover their cash requirements.", a: "True" },
+          { q: "Responsibility accounting greatly enhances budget accountability because managers are evaluated only in terms of the costs or other variables that they control, and therefore, budget deviations can be readily attributed to the managers accountable therefor.", a: "True" }
+        ]
+      },
+      {
+        id: "2-2",
+        title: "Problem 2-2: Multiple Choice",
+        cards: [
+          { q: "Which of the following does not properly described the budget process used in the Philippines?\na. Bottom-up budgeting\nb. Top-down budgeting\nc. Zero-based budgeting\nd. Non-incremental budgeting", a: "b. Top-down budgeting" },
+          { q: "Arrange the following steps according to the sequence that they appear in the budget cycle.\nI. Allotment\nII. Bicameral Deliberations\nIII. Budget Accountability Reports\nIV. President's enactment of the GAA\nV. Budget hearings with the DBM", a: "b. V, II, IV, I and III" },
+          { q: "Arrange the following steps according to the sequence that they appear in the budget cycle.\nI. Allotment\nII. Disbursement Authority\nIII. Disbursement\nIV. Appropriation\nV. Incurrence of obligation", a: "c. IV, I, V, II and III" },
+          { q: "This type of budget is prepared in such a way that estimated revenues exceed estimated expenditures.\na. Balance budget\nb. Excess budget\nc. Obligations budget\nd. Budget meal", a: "a. Balance budget" },
+          { q: "This summarized an agency's fiscal year plans and performance targets. It shows the agency's physical and financial plan, monthly cash program, estimate of monthly income, and list of obligations that are not year due and demandable.\na. Budget Execution Documents (BEDs)\nb. Special Allotment Release Order\nc. Statement of Approved Budget...", a: "a. Budget Execution Documents (BEDs)" },
+          { q: "It is an authorization issued by the DBM to NGAs to incur obligations. It is also referred to as Obligational Authority.\na. Appropriation\nb. Allotment\nc. Budget call\nd. Budget hearings", a: "b. Allotment" },
+          { q: "It refers to the amount contracted by a duly authorized administrative officer for which the government is held liable.\na. Appropriation\nb. Allotment\nc. Obligation\nd. Disbursement", a: "c. Obligation" },
+          { q: "Which of the following best describes the Notice of Cash Allocation (NCA)?\na. It is a form of legislative authorization...\nb. It is a form of authorization to incur obligations...\nc. It is a form of authorization to a government agency to make disbursements out of government funds.\nd. It is a notice received from the Congress...", a: "c. It is a form of authorization to a government agency to make disbursements out of government funds." },
+          { q: "Disbursements by government entities are most commonly made through\na. MDS Checks\nb. Cash\nc. Petty Cash Fund\nd. Credit Card", a: "a. MDS Checks" },
+          { q: "Responsibility accounting requires all of the following except\na. separate books of accounts to segregate controllable and non-controllable costs\nb. identification of responsibility centers\nc. distinction between controllable and non-controllable costs\nd. coding structure for responsibility centers", a: "a. separate books of accounts to segregate controllable and non-controllable costs" }
+        ]
+      },
+      {
+        id: "2-3",
+        title: "Problem 2-3: Multiple Choice (Fact Pattern)",
+        cards: [
+          { q: "Fact pattern: A legislation approves the allocation of P100B funds to support the operations of Entity A in the current year. At the start of first quarter, Entity A receives authorization to incur obligations for a maximum amount of P45B. Entity A extends half to lower units. It also receives P15B monthly authorization to disburse funds. Total obligations incurred: P40B. Total disbursements: P35B.\n\n1. The allocation of the P100B funds to Entity A is referred to as", a: "b. Appropriation" },
+          { q: "2. The allocation of the P100B funds to Entity A is authorized by\na. Department of Budget and Management (DBM)\nb. Commission on Audit (COA)\nc. Bureau of Treasury (BTr)\nd. Congress", a: "d. Congress" },
+          { q: "3. The P45B authorization is referred to as\na. Allotment\nb. Appropriation\nc. Obligation\nd. Sub-allotment", a: "a. Allotment" },
+          { q: "4. The P45B authorization is received by Entity A from\na. DBM\nb. COA\nc. BTr\nd. Congress", a: "a. DBM" },
+          { q: "5. The half of the P45B authorization extended by Entity A (Central Office) to its lower operating units is referred to as\na. Allotment\nb. Appropriation\nc. Obligation\nd. Sub-allotment", a: "d. Sub-allotment" },
+          { q: "6. Which of the following best describes the P15B monthly authorizations?\na. Allotment\nb. Obligation authority\nc. Disbursement authority (e.g., Notice of Cash Allocation 'NCA')\nd. Disbursement authority (e.g., Notice of Transfer of Allocation 'NTA')", a: "c. Disbursement authority (e.g., Notice of Cash Allocation 'NCA')" },
+          { q: "7. The P15B monthly authorizations are received by Entity A from\na. DBM\nb. COA\nc. BTr\nd. Congress", a: "a. DBM" },
+          { q: "8. The half of the P15B monthly authorizations extended by Entity A (Central Office) to its lower operating units is referred to as\na. Cash Disbursement Ceiling\nb. Non-Cash Availment Authority\nc. Notice of Cash Allocation (NCA)\nd. Notice of Transfer of Allocation (NTA)", a: "d. Notice of Transfer of Allocation (NTA)" },
+          { q: "9. In Entity A's first quarter Statement of Appropriations, Allotments, Obligations, Disbursements and Balances, how much is shown as 'unreleased appropriations?'\na. P65B\nb. P60B\nc. P55B\nd. P45B", a: "c. P55B" },
+          { q: "10. In Entity A's first quarter Statement... how much is shown as 'unobligated allotments?'\na. P6B\nb. P5B\nc. P10B\nd. P15B", a: "b. P5B" },
+          { q: "11. In Entity A's first quarter Statement... how much is shown as 'unpaid obligations?'\na. P6B\nb. P5B\nc. P10B\nd. P15B", a: "b. P5B" }
+        ]
+      },
+      {
+        id: "2-4",
+        title: "Problem 2-4: For Classroom Discussion",
+        cards: [
+          { q: "1. All disbursements of government entities must be in conformance with the law and the\na. National budget\nb. COA audit findings\nc. PPSASs\nd. PFRSs", a: "a. National budget" },
+          { q: "2. An entity prepares its budget for the upcoming year from scratch. It scrutinizes each item in the budget irrespective of whether the item was included in the previous budget. This process is called\na. zero budgeting\nb. incremental budgeting\nc. scratch budgeting\nd. zero-based budgeting", a: "d. zero-based budgeting" },
+          { q: "3. Under this approach to budgeting, several parties participate in the budget preparation - from the lowest levels of government to the highest levels, and sometimes even citizen-stakeholders participate...\na. bottoms-up budgeting\nb. zero-based budgeting\nc. top-down budgeting\nd. bottom-up budgeting", a: "d. bottom-up budgeting" },
+          { q: "4. What is the correct sequence of the following steps in the budget process?\nI. Budget Legislation\nII. Budget Accountability\nIII. Budget Preparation\nIV. Budget Execution", a: "b. III, I, IV and II" },
+          { q: "5. After deliberation in both houses in the Congress are finished, a committee is formed to harmonize any conflicts between the Representatives and Senate versions of the General Appropriations Bill. This committee is called the\na. Adjudication Conference Committee\nb. Bicaramel Conference Committee\nc. Referee Conference Committee\nd. Bicameral Conference Committee", a: "d. Bicameral Conference Committee" },
+          { q: "6. It is the authorization made by a legislative body to allocate funds for purposes specified by the legislative or similar authority.\na. Appropriation\nb. Allotment\nc. Obligation\nd. Disbursement", a: "a. Appropriation" },
+          { q: "7. These are the authorizations programmed annually or for some other period prescribed by law, by virtue of outstanding legislation which does not require periodic action by Congress.\na. Automatic Appropriations\nb. New General Appropriations\nc. Continuing Appropriations\nd. Supplemental Appropriations", a: "a. Automatic Appropriations" },
+          { q: "8. Entity A, a government entity, wants to make disbursements. Arrange the following events in the correct sequence before Entity A can make valid disbursements.\nI. Allotment\nII. Disbursement Authority\nIII. Appropriation\nIV. Incurrence of obligation", a: "b. III, I, IV, and II" },
+          { q: "9. This is necessary before government entities can enter into contracts that bind the government for the eventual disbursement of government funds.\na. Disbursement authority\nb. Notice of cash allocation\nc. Allotment\nd. Incurrence of obligation", a: "c. Allotment" },
+          { q: "10. Under responsibility accounting, a manager's performance is evaluated\na. based on all resources under his custody.\nb. only in terms of the costs, or other variables, that he controls.\nc. on the basis of both controllable and non-controllable costs.\nd. only at year-end.", a: "b. only in terms of the costs, or other variables, that he controls." }
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: "Chapter 3",
+    subtitle: "Government Accounting Process",
+    parts: [
+      {
+        id: "3-1",
+        title: "Problem 3-1: True or False",
+        cards: [
+          { q: "1. Technically, only the Journals and Ledgers are considered accounting records; the Registries are budget records.", a: "True" },
+          { q: "2. Separate accounting records and budget registries are maintained for each fund cluster.", a: "True" },
+          { q: "3. Government entities and business entities use the term \"obligation\" or the phrase \"incurrence of obligation\" similarly.", a: "False" },
+          { q: "4. The various registries maintained by government entities primarily serve as internal control for controlling and monitoring the conformance of actual results with the approved budget.", a: "True" },
+          { q: "5. A check disbursement is normally recorded as credit to the \"Cash-Modified Disbursement System (MDS) Regular\" account.", a: "True" },
+          { q: "6. Both the ORS and RAOD are updated each time an obligation is incurred, a payable is recorded for the obligation incurred, and disbursements are made to settle the recorded payables.", a: "True" },
+          { q: "7. At the end of each year, an adjustment is made to revert any unused NCA of a government entity.", a: "True" },
+          { q: "8. The GAM for NGAs requires the Collecting Officer to issue an official receipt to acknowledge the receipt of the Notice of Cash Allocation.", a: "False" },
+          { q: "9. The entry to record the reversion of unused NCA at the end of the period is the exact opposite of the entry used to record the receipt of NCA.", a: "True" },
+          { q: "10. The remittance of amounts withheld to other government agencies, such as the BIR, BOC, GSIS, PhilHealth, and Pag-IBIG, is done through the TRA.", a: "False" }
+        ]
+      },
+      {
+        id: "3-2",
+        title: "Problem 3-2: Multiple Choice",
+        cards: [
+          { q: "1. The various registries maintained by government entities are considered, technically, as\na. Book of Accounts\nb. Budget Records\nc. General Ledgers\nd. Log books", a: "b. Budget Records" },
+          { q: "2. Which of the following is recorded in the Obligation Request and Status (ORS)?\na. Receipt of notice of appropriation\nb. Receipt of allotment from DBM\nc. Receipt of Notice of Cash Allocation from the DBM\nd. Entering into employment contracts with employees", a: "d. Entering into employment contracts with employees" },
+          { q: "3. This type of expenditure pertains to all types of employee benefits.\na. Personal Services (PS)\nb. Maintenance and Other Operating Expenses (MOOE)\nc. Financial Expenses (FE)\nd. Capital Outlays (CO)", a: "a. Personal Services (PS)" },
+          { q: "4. Entity A, a government entity, made disbursements for the travelling expenses of its personnel. These expenditures are most likely classified as\na. Personal Services (PS)\nb. Maintenance and Other Operating Expenses (MOOE)\nc. Financial Expenses (FE)\nd. Capital Outlays (CO)", a: "b. Maintenance and Other Operating Expenses (MOOE)" },
+          { q: "5. Which of the following is charged with the responsibility of keeping the general accounts and related documents of the government\na. Commission on Audit (COA)\nb. Bureau of Treasury (BTr)\nc. National Government Agencies (NGAs)\nd. Department of Budget and Management (DBM)", a: "a. Commission on Audit (COA)" },
+          { q: "6. A journal entry with a credit to the \"Cash-Modified Disbursement System, Regular\" account will most likely be recorded in the\na. General Journal\nb. Special Journal\nc. Cash Disbursements Journal\nd. Check Disbursements Journal", a: "d. Check Disbursements Journal" },
+          { q: "7. Which of the following accounts is debited when a government entity remits its collections to the National Treasury?\na. Cash-Tax Remittance Advice\nb. Cash-Modified Disbursement System (MDS), Regular\nc. Cash-Treasury/Agency Deposit, Regular\nd. Cash - Collecting Officer", a: "c. Cash-Treasury/Agency Deposit, Regular" },
+          { q: "8. Which of the following accounts is credited when a government entity remits taxes withheld to the BIR?\na. Cash-Tax Remittance Advice\nb. Cash-Modified Disbursement System (MDS), Regular\nc. Cash-Treasury/Agency Deposit, Regular\nd. Cash - Collecting Officer", a: "a. Cash-Tax Remittance Advice" },
+          { q: "9. Which of the following accounts is credited when a government entity remits contributions to the GSIS, PhilHealth and Pag-IBIG?\na. Cash-Tax Remittance Advice\nb. Cash-Modified Disbursement System (MDS), Regular\nc. Cash-Treasury/Agency Deposit, Regular\nd. Cash - Collecting Officer", a: "b. Cash-Modified Disbursement System (MDS), Regular" },
+          { q: "10. Obligations recorded in the registries but not yet in the accounting books are referred to as\na. Not Yet Due and Demandable\nb. Contingent liabilities\nc. Erroneous recording\nd. Unpaid obligations", a: "a. Not Yet Due and Demandable" }
+        ]
+      },
+      {
+        id: "3-3",
+        title: "Problem 3-3: Multiple Choice",
+        cards: [
+          { q: "1. The receipt of an appropriation is recorded by a government entity in the\na. RAOD\nb. ORS\nc. RAPAL\nd. a and c", a: "d. a and c" },
+          { q: "2. The incurrence of an obligation for future delivery of performance by the obligee is recorded by a government entity in the\na. RAOD\nb. ORS\nc. RAPAL\nd. a and b", a: "d. a and b" },
+          { q: "3. The receipt of an appropriation is recorded by a government entity in the\na. RAOD\nb. ORS\nc. RAPAL\nd. a and b", a: "c. RAPAL" },
+          { q: "4. The entry to record the receipt of Notice of Cash Allocation (NCA) by a government entity is:\na. (Debit) Cash-Modified Disbursement System (MDS), Regular; (Credit) Accumulated Surplus (Deficit)\nb. (Debit) Cash-Modified Disbursement System (MDS), Regular; (Credit) Subsidy form National Government\nc. (Debit) Cash-Collecting Officer; (Credit) Subsidy from National Government\nd. No journal entry. The event is recorded only in the Registries.", a: "b. (Debit) Cash-Modified Disbursement System (MDS), Regular; (Credit) Subsidy form National Government" },
+          { q: "5. According to the Revised Chart of Accounts (RCA) issued by the COA, the \"Subsidy from National Government\" account is a(an)\na. Asset account\nb. Liability account\nc. Revenue account\nd. Equity account", a: "c. Revenue account" },
+          { q: "6. Which of the following is not one of the necessary closing entries of a government entity?\na. Closing of the \"Cash-Treasury/Agency Deposit, Regular\" account...\nb. Closing of the \"Subsidy from National Government\" account...\nc. Closing of income and expense accounts...\nd. Closing of the net balance of \"Revenue and Expense Summary\" account to the \"Subsidy from National Government\" account.", a: "d. Closing of the net balance of \"Revenue and Expense Summary\" account to the \"Subsidy from National Government\" account." },
+          { q: "7. A government entity pays an accounts payable. The entry to record the payment will most likely include a\na. debit to the \"Cash-Modified Disbursement System (MDS), Regular\" account.\nb. credit to the \"Due to BIR\" account.\nc. credit to the \"Cash-Treasury/Agency Deposit, Regular\" account.\nd. None of these...", a: "b. credit to the \"Due to BIR\" account." },
+          { q: "8. In accordance with the GAM for NGAs and the Revised Chart of Accounts, how does a government entity recognize the uncollectibility of accounts receivable?\na. By debiting the \"Bad Debts Expense\" account.\nb. By debiting the \"Impairment Loss-Loans and Receivables\" account.\nc. By debiting the \"Allowance for Impairment-Accounts Receivable\" account.\nd. b and c", a: "b. By debiting the \"Impairment Loss-Loans and Receivables\" account." },
+          { q: "9. The \"Subsidy from National Government\" account is credited when recording a\na. receipt of NCA\nb. reversion of unused NCA\nc. constructive remittance of customs duties or taxes withheld through TRA\nd. a and c", a: "d. a and c" },
+          { q: "10. Expenditures to acquire long-term assets are most likely classified as\na. Personal Services (PS)\nb. Maintenance and Other Operating Expenses (MOOE)\nc. Financial Expenses (FE)\nd. Capital Outlays (CO)", a: "d. Capital Outlays (CO)" }
+        ]
+      },
+      {
+        id: "3-4",
+        title: "Problem 3-4: Multiple Choice",
+        cards: [
+          { q: "1. This is used to recognize the constructive remittance of taxes withheld to the BIR or customs duties withheld to the BOC.\na. Tax Remittance Advice (TRA)\nb. Notice of Tax Allocation (NTA)\nc. Tax and Customs Remittance Advice (TCRA)\nd. Notice of Tax Remittance Advisory (NTRA)", a: "a. Tax Remittance Advice (TRA)" },
+          { q: "2. Which of the following does not affect the amount of surplus or deficit that is reported in the statement of financial performance?\na. receipt of NCA\nb. constructive remittance of taxes withheld through TRA\nc. closing of the \"Cash-Treasury/Agency Deposit, Regular\" account\nd. adjustment of the \"Cash-Modified Disbursement System (MDS), Regular\" account...\ne. All of these affect surplus or deficit.", a: "c. closing of the \"Cash-Treasury/Agency Deposit, Regular\" account" },
+          { q: "3. Entity A received Notice of Cash Allocation (NCA) amounting to P625,000 for the year. Unused NCA at the end of the period amount to P6,000. Entity A remitted taxes withheld to the BIR amounting to P48,000 through Tax Remittance Advice (TRA). How much is the \"Net Financial Assistance/Subsidy\" to be reported in Entity A's statement of financial performance?\na. 667,000\nb. 619,000\nc. 571,000\nd. 0", a: "a. 667,000" },
+          { q: "4. Entity A, a government entity, had the following transactions during the period: Received NCA P750,000; Earned total revenue P290,000; Incurred total expenses P885,000; Remitted total taxes P140,000 via TRA; Unused MDS regular balance P43,000.\n\nHow much is the surplus (deficit) for the period?\na. (595,000)\nb. 155,000\nc. 252,000\nd. 112,000", a: "c. 252,000" },
+          { q: "5. The trial balances of Entity A, a government entity, show the following amounts: \n- Unadjusted Trial Balance: P2,753,000\n- Adjusted Trial Balance: P2,765,000\n- Statement of Financial Position (Debit Column): P1,880,000\n- Statement of Financial Performance (Credit): P1,137,000\n\nHow much is the surplus (deficit) for the period?\na. 252,000\nb. 885,000\nc. (252,000)\nd. (743,000)", a: "a. 252,000" },
+          { q: "6. Which of the following expenditures is not shown in the statement of financial performance?\na. Personnel Services (PS)\nb. Maintenance and Other Operating Expenses (MOOE)\nc. Capital Outlay (CO)\nd. Financial Expenses (FE)\ne. All of these expenditures are shown...", a: "c. Capital Outlay (CO)" },
+          { q: "7. The entries to record the constructive remittance of taxes withheld through Tax Remittance Advice include all of the following, except\na. A debit to the \"Cash-Tax Remittance Advice\" account\nb. A credit to the \"Cash-Tax Remittance Advice\" account\nc. A debit to the \"Subsidy from National Government\" account\nd. A debit to the \"Due to BIR\" account\ne. All of these are included.", a: "c. A debit to the \"Subsidy from National Government\" account" },
+          { q: "8. The receipt of Notice of Cash Allocation is recorded in the\na. Books of accounts (Journal and Ledger)\nb. Registry of Allotments and Notice of Cash Allocation (RANCA)\nc. a and b\nd. None of these", a: "c. a and b" },
+          { q: "9. Which of the following is not one of the special journals prescribed by the GAM for NGAs?\na. Sales Journal\nb. Cash Disbursements Journal\nc. Check Disbursements Journal\nd. Cash Receipts Journal", a: "a. Sales Journal" },
+          { q: "10. The 8-digit Revised Chart of Accounts (RCA) Code for expenses starts with number\na. 1\nb. 2\nc. 5\nd. None of these", a: "c. 5" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: "Chapter 4",
+    subtitle: "Revenues and Other Receipts",
+    parts: [
+      {
+        id: "4-1",
+        title: "Problem 4-1: True or False",
+        cards: [
+          { q: "1. All revenues shall be remitted to the BTr and included in the Special Fund, unless another law specifically requires otherwise.", a: "False" },
+          { q: "2. Payments to government entities in the form of checks are not allowed.", a: "False" },
+          { q: "3. Revenues of a government entity arise from exchange transactions only.", a: "False" },
+          { q: "4. According to the GAM for NGAs, revenue from exchange transactions are measured at the amount of cash received.", a: "False" },
+          { q: "5. When cash flows are deferred, the fair value of the consideration receivable is its present value.", a: "True" },
+          { q: "6. The constructive remittance of taxes withheld through the TRA gives rise to the recognition of revenue.", a: "True" },
+          { q: "7. According to the GAM for NGAs, the receipt of concessionary loans by government entities may give rise to revenue recognition.", a: "True" },
+          { q: "8. The taxable event for income tax is the passage of the time period for which the tax is levied.", a: "False" },
+          { q: "9. Taxes are compulsory payments, imposed on persons, properties or activities, intended to provide revenue to the government. Taxes include fees, fines and penalties.", a: "False" },
+          { q: "10. The main source of revenue for the government is taxes.", a: "True" }
+        ]
+      },
+      {
+        id: "4-2",
+        title: "Problem 4-2: Multiple Choice",
+        cards: [
+          { q: "1. Which of the following is a non-exchange transaction?\na. Leasing\nb. Collection of taxes\nc. Rendering of legal services\nd. Collection of tuition fees", a: "b. Collection of taxes" },
+          { q: "2. Entity A enters into a long-term contract to provide services. The outcome of the transaction can be estimated reliably and the progress on the contract can be measured with sufficient reliability. According to PPSAS, how should the revenue from the contract be recognize?\na. On a straight line basis over the contract term.\nb. By reference to the stage of completion of the contract at the reporting date.\nc. Full recognition of contract price upon completion of the contract.\nd. Only to the extent of costs that are expected to be recovered.", a: "b. By reference to the stage of completion of the contract at the reporting date." },
+          { q: "3. According to the GAM for NGAs, interest revenue is recognized\na. on a time proportion basis using the effective interest method.\nb. on a straight line basis.\nc. in accordance with the substance of the relevant loan agreement.\nd. when the entity's right to receive payment is established.", a: "a. on a time proportion basis using the effective interest method." },
+          { q: "4. The taxable event for value added tax (VAT) is the\na. undertaking of a taxable activity.\nb. earning of taxable income.\nc. movement of dutiable goods or services across the customs boundary.\nd. any of these", a: "a. undertaking of a taxable activity." },
+          { q: "5. Which of the following would result to an increase or decrease in the revenue reported by a government entity in its statement of financial performance?\na. Impairment loss on an amount already recognized as revenue.\nb. Receipt of a pledge.\nc. Receipt of donation in the form of services in kind.\nd. The repayment of a loan payable is forgiven.", a: "d. The repayment of a loan payable is forgiven." },
+          { q: "6. A type of fund held by a government entity that is designated for special purposes.\na. General fund\nb. Special fund\nc. Trust fund\nd. Fiduciary fund", a: "b. Special fund" },
+          { q: "7. The national government receives a foreign grant conditioned on the construction of a public infrastructure. According to the GAM for NGAs, when does the national government recognize revenue from the grant (i.e., credit to the Income from Grants and Donations in Cash' account)?\na. Upon the receipt of the grant.\nb. When the grant becomes receivable, provided there is reasonable assurance that the attached condition will be satisfied.\nc. When the condition is met.\nd. When the related expenses for which the grant is intended to compensate are incurred.", a: "c. When the condition is met." },
+          { q: "8. The receipt of which of the following may not give rise to revenue by a government entity?\na. Notice of Cash Allocation\nb. Tax Remittance Advice\nc. Subsidy from another government entity\nd. Inter-agency fund transfer", a: "d. Inter-agency fund transfer" },
+          { q: "9. A government entity collects fees for the processing of certain permits. The processing of a permit would normally take a few minutes. The processing fee is collected upon issuance of the permit. This government entity would normally recognize revenue from permit fees\na. on a straight line basis.\nb. by reference to the stage of completion.\nc. upon collection of the fee.\nd. when the significant risks and rewards are transferred to the customer.", a: "c. upon collection of the fee." },
+          { q: "10. The receipt of a performance bond or a security deposit is credited to a\na. liability account\nb. revenue account\nc. cash account\nd. a and c", a: "a. liability account" }
+        ]
+      },
+      {
+        id: "4-3",
+        title: "Problem 4-3: For Classroom Discussion",
+        cards: [
+          { q: "1. Which of the following is not one of the fundamental principles for revenue under P.D. No. 1445?\na. All revenues shall be remitted to the BTr and included in the General Fund, unless another law specifically allows otherwise.\nb. Recording of revenue in other types of funds (e.g., Special Fund) shall be made only when authorized by law.\nc. Collections of revenue must be properly acknowledged through pre-numbered Official Receipts.\nd. All collections of revenue must be in the form of cash. Checks are not acceptable.", a: "d. All collections of revenue must be in the form of cash. Checks are not acceptable." },
+          { q: "2. Imposition and collection of tax revenue is considered\na. exchange transaction\nb. non-exchange transaction\nc. donation\nd. any of these", a: "b. non-exchange transaction" },
+          { q: "3. According to the GAM for NGAs, all of the following criteria must be met before a government entity recognizes revenue from sale of goods, except\na. Significant risks and rewards of ownership of the goods are transferred to the buyer and the entity does not retain control over those goods.\nb. It is probable that economic benefits will flow to the entity.\nc. The amounts of revenue and related costs can be measured reliably.\nd. The stage of completion can be measured reliably.", a: "d. The stage of completion can be measured reliably." },
+          { q: "4. According to the GAM for NGAs, when the outcome of a service contract cannot be estimated reliably, revenue is recognized\na. on a straight line basis over the periods the services are rendered.\nb. by reference to the contract's stage of completion at each reporting date.\nc. only to the extent of costs that are expected to be recovered.\nd. only upon the completion of the contract.", a: "c. only to the extent of costs that are expected to be recovered." },
+          { q: "5. Entity A sells goods with a list price of P100,000, on account. Credit term is 20% and 10%. Journal entry to recognize the revenue includes all of the following except\na. A debit to accounts receivable for P72,000.\nb. A credit to sales revenue for P72,000.\nc. A debit to sales discounts for P28,000.\nd. All of these are included in the entry.", a: "c. A debit to sales discounts for P28,000." },
+          { q: "6. According to the GAM for NGAs, an exchange of goods or services of similar nature and value between entities\na. gives rise to revenue measured at the fair value of the goods or services received, adjusted for any cash paid or received on the exchange.\nb. gives rise to revenue measured at the fair value of the goods or services given up, adjusted for any cash paid or received on the exchange.\nc. a or b, whichever is more clearly determinable.\nd. does not give rise to revenue.", a: "d. does not give rise to revenue." },
+          { q: "7. Gifts, donations and goods in-kind with condition are recognized\na. as revenue immediately upon the receipt thereof.\nb. initially as liability and recognized as revenue only when the condition is satisfied.\nc. as revenue measured at fair value only when actually received.\nd. directly in equity.", a: "b. initially as liability and recognized as revenue only when the condition is satisfied." },
+          { q: "8. Which of the following, according to GAM for NGAs, may never give rise to revenue for a government entity?\na. Services in-kind\nb. Debt forgiveness\nc. Concessionary loan\nd. Grant with condition", a: "a. Services in-kind" },
+          { q: "9. When an amount already recognized as revenue become subsequently uncollectible, it is\na. Recognized as expense.\nb. Recognized as an adjustment to the revenue originally recognized.\nc. Either a or b as an accounting policy choice\nd. Not recognized", a: "a. Recognized as expense." },
+          { q: "10. Which of the following receipts of a government entity will give rise to revenue recognition?\na. Receipt of excess cash advance\nb. Receipt of refund for overpayment of expenses\nc. Receipt of performance bond\nd. Receipt of subsidy from the National Government or other National Government Agencies", a: "d. Receipt of subsidy from the National Government or other National Government Agencies" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 5,
+    title: "Chapter 5",
+    subtitle: "Disbursements",
+    parts: [
+      {
+        id: "5-1",
+        title: "Problem 5-1: True or False",
+        cards: [
+          { q: "1. No additional cash advance shall be given to any official or employee unless the previous cash advance given to him is first liquidated.", a: "True" },
+          { q: "2. All disbursements require prior certificates to establish their validity and legality. A certification for fictitious obligation is void and results to criminal liability be the certifying officials.", a: "True" },
+          { q: "3. Entity A acquires equipment from a supplier, on account. A lender settles the account of Entity A by directly paying the supplier the proceeds of a loan payable that is recorded in the BTr's books. This transaction is call Cash Disbursement Ceiling (CDC).", a: "False" },
+          { q: "4. All disbursements shall be made through Disbursement Vouchers (DVs) or Payroll which are approved by the Head of the Requisitioning Unit.", a: "False" },
+          { q: "5. Government entities are not allowed by law to make purchases using credit card.", a: "False" },
+          { q: "6. The Non-Cash Availment Authority (NCAA) is a disbursement authority issued to government agencies with foreign service posts.", a: "False" },
+          { q: "7. According to the GAM for NGAs, the Advice to Debit Account (ADA) mode of disbursement can be used only if the payee maintains an account in the same bank where the government entity maintains its account.", a: "False" },
+          { q: "8. Disbursements through the Cash Disbursement Ceiling (CDC) results to the recognition of a loan payable in the books of accounts of the BTr.", a: "False" },
+          { q: "9. Under the Advice to Debit Account (ADA) mode of disbursement, payments from a government entity are directly credited to the bank accounts of the payees through fund/bank transfers.", a: "True" },
+          { q: "10. The only valid modes of disbursement for a government entity are through cash or check.", a: "False" }
+        ]
+      },
+      {
+        id: "5-2",
+        title: "Problem 5-2: Multiple Choice",
+        cards: [
+          { q: "1. A certification on the availability of allotment is required before a disbursement of government funds is made. According to the GAM for NGAs, who shall issue this certification?\na. Budget Officer\nb. Chief Accountant\nc. Head of Agency\nd. Requisitioning Individual", a: "a. Budget Officer" },
+          { q: "2. The Chief Accountant shall charge obligations incurred against available allotment to ensure that\na. the NCA is sufficient to meet the disbursement needs.\nb. there are no unreleased appropriations.\nc. no overdraft is incurred.\nd. no excess allotment exists.", a: "c. no overdraft is incurred." },
+          { q: "3. A certification on the availability of funds and completeness of supporting documents is required before a disbursement of government funds is made. According to GAM for NGAs, who shall issue this certification?\na. Budget Officer\nb. Chief Accountant\nc. Head of Agency\nd. Requisitioning Individual", a: "b. Chief Accountant" },
+          { q: "4. Which of the following results to the recognition, in the books of accounts, of expenses classified as Personnel Services?\na. Granting of cash advance for payroll\nb. Liquidation of payroll fund\nc. Issuance of office supplies to end users\nd. Set up of payable for payroll", a: "d. Set up of payable for payroll" },
+          { q: "5. According to the GAM for NGAs, disbursements for salaries and wages shall be supported by\na. Disbursement Vouchers\nb. Payroll\nc. Petty Cash Vouchers\nd. Official Receipts", a: "b. Payroll" },
+          { q: "6. Which of the following results to the recognition of expense?\na. Granting of cash advance for travel\nb. Liquidation of cash advance for travel\nc. Refund of excess cash advance\nd. Remittance of the refund for excess cash advance to the BTr.", a: "b. Liquidation of cash advance for travel" },
+          { q: "7. The entry in the books of a government agency with foreign service post to record the receipt of disbursement authority called the Cash Disbursement Ceiling (CDC) includes a\na. debit to Cash-Modified Disbursement System (MDS)\nb. credit to Subsidy from National Government\nc. credit to Cash-Constructive Income Remittance\nd. debit to Subsidy from National Government", a: "b. credit to Subsidy from National Government" },
+          { q: "8. This is used to recognized: (1) in the books of national government agencies, the constructive remittance to BIR and BOC of taxes and customs' duties withheld, and the constructive receipt of NCA for those taxes and customs duties; (2) in the books of the BIR and BOC, the constructive receipt of tax revenue and customs duties; and (3) in the books of the BTr, the constructive receipt of the taxes and customs duties remitted.\na. Notice of Cash Allocation (NCA)\nb. Tax Remittance Advice (TRA)\nc. Cash Disbursement Ceiling (CDC)\nd. Non-Cash Availment Authority (NCAA)", a: "b. Tax Remittance Advice (TRA)" },
+          { q: "9. All of the following are considered valid cashless disbursements, except\na. purchase of goods using an electronic card issued by CitiBank.\nb. payment of payables using a Non-Cash Availment Authority.\nc. remittance of taxes withheld to the BIR through Tax Remittance Advice.\nd. online payment through LBP's eMDS.\ne. payment to supplier through LBC Padala.", a: "e. payment to supplier through LBC Padala." },
+          { q: "10. Which of the following government agencies will most likely be able to obtain a disbursement authority in the form of Cash Disbursement Ceiling (CDC)?\na. BIR\nb. DPWH\nc. DFA\nd. NFA", a: "c. DFA" }
+        ]
+      },
+      {
+        id: "5-3",
+        title: "Problem 5-3: Multiple Choice",
+        cards: [
+          { q: "1. Entity A disburses a check chargeable against the Treasury Account. The journal entry to record the disbursement involves a credit to which of the following accounts?\na. Cash-Treasury/Agency Deposit, Regular\nb. Cash-Modified Disbursement System (MDS), Regular\nc. Cash-in-Bank-Local Currency, Current Account\nd. Cash-Collecting Officers", a: "b. Cash-Modified Disbursement System (MDS), Regular" },
+          { q: "2. Entity A sends an employee to an official travel and gives him cash to cover his travelling expenses. Which of the following is most likely the entry to record the cash disbursement?\na. Travelling Expenses / Advances to Officers and Employees\nb. Travelling Expenses / Cash-Modified Disbursement System (MDS), Regular\nc. Advances to Officers and Employees / Cash-Modified Disbursement System (MDS), Regular\nd. Advances to Officers and Employees / Cash on Hand", a: "c. Advances to Officers and Employees\n        Cash-Modified Disbursement System (MDS), Regular" },
+          { q: "3. Entity A purchases office supplies from an authorized merchant using an electronic card. The entry to record the purchase is\na. Office Supplies Inventory / Accounts Payable\nb. Accounts Payable / Cash - Modified Disbursement System (MDS), Regular\nc. Office Supplies Inventory / Cash-Modified Disbursement System (MDS), Regular\nd. No journal entry.", a: "b. Accounts Payable\n        Cash - Modified Disbursement System (MDS), Regular" },
+          { q: "4. Entity A wants to make disbursements online. Which of the following should Entity A do so that it can make valid disbursements online?\na. Apply for a PayPal account.\nb. Obtain a debit card or credit card that is either Visa or MasterCard from any bank.\nc. Enrol with the eMDS of the Land Bank of the Philippines.\nd. Make a facebook account.", a: "c. Enrol with the eMDS of the Land Bank of the Philippines." },
+          { q: "5. Entity A acquires the equipment on account and settles the account through Non-Cash Availment Authority (NCAA). The entry to settle the account is\na. Accounts Payable / Subsidy form National Government\nb. Accounts Payable / Cash - Modified Disbursement System (MDS), Regular\nc. Accounts Payable / Cash-Constructive Income Remittance\nd. No journal entry.", a: "a. Accounts Payable\n        Subsidy form National Government" },
+          { q: "6. Entity A has a foreign service post. During the period, Entity A receives authorization from the DBM allowing it to use the collections of its own foreign service post to defray for the necessary expenses of the foreign service post. The entry to record the disbursement authority is\na. Cash in Bank-Foreign Currency, Current Account / Cash-Collecting Officer\nb. Cash-Constructive Income Remittance / Subsidy from NG\nc. Accounts Payable / Cash-Constructive Income Remittance\nd. No journal entry.", a: "b. Cash-Constructive Income Remittance\n        Subsidy from NG" },
+          { q: "7. Which of the following modes of disbursements is most similar to a check disbursement?\na. eMDS\nb. NCAA\nc. ADA\nd. NBA", a: "c. ADA" },
+          { q: "8. A government entity makes payment through Advice to Debit Account (ADA). The entry most likely to be used in recording the payment is\na. Accounts Payable / Cash - Modified Disbursement System (MDS), Regular\nb. Accounts Payable / Subsidy form National Government\nc. Accounts Payable / Cash-ADA\nd. None. The transaction is recorded only in the Registries and ORS.", a: "a. Accounts Payable\n        Cash - Modified Disbursement System (MDS), Regular" },
+          { q: "9. A government entity makes constructive remittance of taxes withheld to the BIR through Tax Remittance Advice (TRA). The entry used in recording the transaction is\na. Cash-Tax Remittance Advice / Subsidy form National Government\nb. Due to BIR / Cash-Tax Remittance Advice\nc. a and b\nd. None. The transaction is recorded only in the Registries and ORS.", a: "c. a and b" },
+          { q: "10. Which of the following modes of disbursements would result to the recognition of a loan payable in the books of the BTr?\na. CDC\nb. NCAA\nc. ADA\nd. UFC", a: "b. NCAA" }
+        ]
+      },
+      {
+        id: "5-4",
+        title: "Problem 5-4: Multiple Choice",
+        cards: [
+          { q: "1. Which of the following is not used in processing disbursements?\na. DVs\nb. Payroll\nc. PCVs\nd. ORs", a: "d. ORs" },
+          { q: "2. Which of the following is not a form of disbursement authority?\na. NCA\nb. TRA\nc. NTA\nd. Allotment", a: "d. Allotment" },
+          { q: "3. It is an authority issued by the DBM to central, regional and provincial offices and operating units to cover their cash requirements. It specifies the maximum amount of cash that can be withdrawn from a government servicing bank in a certain period.\na. Notice of Cash Allocation (NCA)\nb. Tax Remittance Advice (TRA)\nc. Cash Disbursement Ceiling (CDC)\nd. Non-Cash Availment Authority (NCAA)", a: "a. Notice of Cash Allocation (NCA)" },
+          { q: "4. Entity A has a foreign service post. During the period, Entity A receives authorization from the DBM allowing it to use the collections of its own foreign service post to defray for the necessary expenses of the foreign service post. This authorization is called\na. Cash Disbursement Ceiling (CDC)\nb. Non-Cash Availment Authority (NCAA)\nc. Electronic Modified Disbursement System (eMDS)\nd. Advice to Debit Account (ADA)", a: "a. Cash Disbursement Ceiling (CDC)" },
+          { q: "5. Entity A disburses a check chargeable against its checking account maintained with Government Servicing Bank. The journal entry to record the disbursement involves a credit to which of the following accounts?\na. Cash-Treasury/Agency Deposit, Regular\nb. Cash-Modified Disbursement System (MDS), Regular\nc. Cash-in-Bank-Local Currency, Current Account\nd. Cash-Collecting Officers", a: "c. Cash-in-Bank-Local Currency, Current Account" },
+          { q: "6. Which of the following entries would most likely constitute a cash disbursement, rather than a check disbursement?\na. Electricity Expenses / Cash-Modified Disbursement System (MDS), Regular\nb. Accounts Payable / Cash-Modified Disbursement System (MDS), Regular\nc. Advances to Officers and Employees / Cash-Modified Disbursement System (MDS), Regular\nd. None. All of these are check disbursements.", a: "c. Advances to Officers and Employees\n        Cash-Modified Disbursement System (MDS), Regular" },
+          { q: "7. Which of the following would most likely constitute a disbursement through Advice to Debit Account (ADA)?\na. Electricity Expenses / Cash-Modified Disbursement System (MDS), Regular\nb. Accounts Payable / Cash-Modified Disbursement System (MDS), Regular\nc. Advances to Officers and Employees / Cash-Modified Disbursement System (MDS), Regular\nd. None. All of these are check disbursements.", a: "b. Accounts Payable\n        Cash-Modified Disbursement System (MDS), Regular" },
+          { q: "8. Which of the following is true regarding disbursements through electronic Modified Disbursement System (eMDS)?\na. The disbursement is not recorded in the books of accounts.\nb. The disbursement is made through the issuance of MDS check.\nc. The disbursement is made through the use of a credit card that is swiped in a card swipe machine of an authorized merchant.\nd. The disbursement is made through an online transaction.", a: "d. The disbursement is made through an online transaction." },
+          { q: "9. Entity A purchases office supplies from an authorized merchant using an electronic card. The entry to record the purchase is\na. Office Supplies Inventory / Accounts Payable\nb. Accounts Payable / Cash - Modified Disbursement System (MDS), Regular\nc. Office Supplies Inventory / Cash-Modified Disbursement System (MDS), Regular\nd. No journal entry.", a: "a. Office Supplies Inventory\n        Accounts Payable" },
+          { q: "10. Entity A acquires the equipment on account and settles the account by debiting Accounts Payable and crediting Subsidy from National Government. The mode of disbursement used by Entity A is most likely a(an)\na. Credit Card transaction\nb. Advice to Debit Account\nc. Cash Disbursement Ceiling\nd. Non-Cash Availment Authority", a: "d. Non-Cash Availment Authority" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 6,
+    title: "Chapter 6",
+    subtitle: "Financial Assets",
+    parts: [
+      {
+        id: "6-1",
+        title: "Problem 6-1: True or False",
+        cards: [
+          { q: "1. According to the GAM for NGAs, all financial assets are initially measured at fair value.", a: "False" },
+          { q: "2. According to the GAM for NGAs, government entities shall prepare bank reconciliations only at year-end or whenever the need arises.", a: "False" },
+          { q: "3. Only debt instruments with remaining maturity of 3 months or less can qualify as cash equivalents.", a: "False" },
+          { q: "4. The PCF of a government entity is replenished when disbursements reach at least 90%, or as needed.", a: "False" },
+          { q: "5. No journal entry is prepared when a disbursement is made out of the petty cash fund.", a: "True" },
+          { q: "6. A government entity established a P30,000 petty cash fund. The custodian must be bonded for at least P5,000.", a: "False" },
+          { q: "7. According to the GAM for NGAs, all financial assets shall be initially measured at fair value plus transaction costs.", a: "False" },
+          { q: "8. Transaction costs on financial assets classified under the held to maturity category are expensed outright.", a: "False" },
+          { q: "9. A derivative derives its value from the changes in value of a specified rate, price, event or some other variable.", a: "True" },
+          { q: "10. Risk management is the process of identifying the desired level of risk, identifying the actual level of risk and altering the latter to equal the former.", a: "True" }
+        ]
+      },
+      {
+        id: "6-2",
+        title: "Problem 6-2: Multiple Choice",
+        cards: [
+          { q: "1. Which of the following is not considered a financial asset?\na. Petty cash fund\nb. Investment in debt securities\nc. Accounts receivable\nd. Prepaid assets", a: "d. Prepaid assets" },
+          { q: "2. A cash shortage of a government entity is most likely recorded as a\na. debit to a receivable account\nb. debit to a cash shortage or overage account\nc. credit to miscellaneous income account\nd. credit to a cash shortage or overage account", a: "a. debit to a receivable account" },
+          { q: "3. Dishonored checks are recorded by a government entity as\na. Notes receivable\nb. Other receivables\nc. Accounts receivable\nd. Losses", a: "b. Other receivables" },
+          { q: "4. The entry to record the replenishment of a petty cash fund of a government entity is\na. Expense accounts / Cash-Modified Disbursement System (MDS), Regular\nb. Expense accounts / Petty Cash\nc. Expense accounts / Cash-Collecting Officers\nd. Expense accounts / Cash-Treasury/Agency Deposit, Regular", a: "a. Expense accounts\n        Cash-Modified Disbursement System (MDS), Regular" },
+          { q: "5. Under this method of bank reconciliation statement preparation, the unadjusted book and bank balances are brought to an adjusted balance that is reported on the statement of financial position.\na. Bank to Book Method\nb. Book to Bank Method\nc. Adjusted Balance Method\nd. All of these", a: "c. Adjusted Balance Method" },
+          { q: "6. Which of the following may be paid through the petty cash fund of a government entity?\na. Rent worth P12,000.\nb. Pantry supplies worth P15,000.\nc. Office supplies worth P20,000.\nd. None of these.", a: "b. Pantry supplies worth P15,000." },
+          { q: "7. Entity A maintains a petty cash fund. At any given point of time, the cash on hand and the petty cash vouchers must be equal to the ledger balance of the petty cash fund. If these are not equal, the difference is either shortage or overage. This system of handling petty cash fund is called\na. Impress System\nb. Fluctuating Balance System\nc. Pretty Cash System\nd. Imprest System", a: "d. Imprest System" },
+          { q: "8. According to the GAM for NGAs, the establishment of a petty cash fund\na. requires the approval of the Head of Agency.\nb. requires the approval of the Chief Accountant.\nc. requires the approval of the President of the Philippines.\nd. does not require any formal approval...", a: "a. requires the approval of the Head of Agency." },
+          { q: "9. The \"Loans Receivable\" account is most likely to be used in the books of accounts of which the following government agencies?\na. COA\nb. NIA\nc. BTr\nd. All of these", a: "c. BTr" },
+          { q: "10. Which of the following is not one of the characteristics of a derivative?\na. It requires no notional amount (or only a very minimal notional amount).\nb. Its value changes in response to the change in an underlying.\nc. It requires no initial net investment...\nd. It is settled at a future date.", a: "a. It requires no notional amount (or only a very minimal notional amount)." }
+        ]
+      },
+      {
+        id: "6-3",
+        title: "Problem 6-3: Multiple Choice",
+        cards: [
+          { q: "1. According to the GAM for NGAs, these refer to incremental costs that are directly attributable to the acquisition, issue, or disposal of a financial instrument.\na. Costs to sell\nb. Transaction costs\nc. Financial costs\nd. Variable costs", a: "b. Transaction costs" },
+          { q: "2. Which of the following is not one of the categories of financial assets under the GAM for NGAs?\na. Held-to-maturity investments\nb. Loans and receivables\nc. Available-for-sale financial assets\nd. Financial asset through other comprehensive income", a: "d. Financial asset through other comprehensive income" },
+          { q: "3. Entity A acquires an investment for P1,000,000. Transaction costs amount to P10,000. At year-end, the investment has a fair value of P900,000. If the investment is classified as financial asset through surplus or deficit, how much is the loss from the change in fair value?\na. 100,000\nb. 90,000\nc. 110,000\nd. 0", a: "a. 100,000" },
+          { q: "4. On January 1, 20x1, Entity A acquires 10-year, 10%, P2,000,000 face amount bonds for P1,456,792 and classifies them as held-to-maturity investments. Transaction costs on the acquisition amount to P125,919... The initial carrying amount of the investment on January 1, 20x1 is\na. 1,456,792\nb. 1,330,873\nc. 1,582,711 (1,456,792 + 125,919)\nd. 2,000,000", a: "c. 1,582,711 (1,456,792 + 125,919)" },
+          { q: "5. (Continuation) The effective interest rate is 14%. The interest income in 20x1 is\na. 221,580 (1,582,711 x 14%)\nb. 203,951\nc. 186,322\nd. 200,000", a: "a. 221,580 (1,582,711 x 14%)" },
+          { q: "6. (Continuation) If the investment is classified as available for sale financial asset and the fair value at year-end is P1,800,000, how much is the gain (loss) from the change in fair value?\na. (200,000)\nb. (217,289)\nc. 195,709 (1,800,000 - 1,604,291)\nd. 238,869", a: "c. 195,709 (1,800,000 - 1,604,291)" },
+          { q: "7. (Continuation) If the investment is classified as available for sale financial asset, how much is the interest income in 20x1?\na. 221,580\nb. 203,951\nc. 186,322\nd. 200,000", a: "a. 221,580" },
+          { q: "8. According to the GAM for NGAs, changes in fair value of investments classified as available for sale financial assets are\na. recognized in surplus or deficit\nb. recognized in net assets\nc. not recognized\nd. a or b", a: "b. recognized in net assets" },
+          { q: "9. Entity A acquires an investment for P100,000 and incurs transaction costs of P10,000. At year-end, the fair value of the investment is P80,000. Entity A recognizes a P30,000 loss from the change in fair value. The investment would most likely to have been classified under which of the following categories of financial assets?\na. Available-for-sale financial assets\nb. Financial asset through surplus or deficit\nc. Held-to-maturity investments\nd. Loans and receivables", a: "a. Available-for-sale financial assets" },
+          { q: "10. Entity A acquires an investment for P100,000 and incurs transaction costs of P10,000. At year-end, the fair value of the investment is P120,000. However, the investment is appropriately reported in the year-end statement of financial position at a carrying amount of P106,382. The investment would most likely to have been classified under which of the following categories?\na. Available-for-sale financial assets\nb. Held-to-maturity investments\nc. Loans and receivables\nd. Cannot be determined...", a: "b. Held-to-maturity investments" }
+        ]
+      },
+      {
+        id: "6-4",
+        title: "Problem 6-4: For Classroom Discussion",
+        cards: [
+          { q: "1. According to the GAM for NGAs, a government entity's cash comprises all of the following except\na. cash on hand\nb. cash in bank\nc. cash equivalents\nd. cash treasury accounts", a: "c. cash equivalents" },
+          { q: "2. Which of the following is excluded from the amount of cash that is reported in the statement of financial position of a government entity?\na. unreleased checks drawn\nb. cancelled checks drawn\nc. undeposited collections\nd. post-dated checks received", a: "d. post-dated checks received" },
+          { q: "3. An unexplained cash overage of a government entity is recorded as a\na. credit to a payable account\nb. debit to a cash shortage overage account\nc. credit to miscellaneous income account\nd. credo to a cash shortage or overage account", a: "c. credit to miscellaneous income account" },
+          { q: "4. All of the following are considered internal controls over cash except\na. Requiring a cash custodian to be properly bonded...\nb. Preparing a bank reconciliation for each bank account...\nc. Making estimates of recurring expenses before establishing an amount for a petty cash fund.\nd. Maintaining the petty cash fund under a Fluctuating Balance System wherein the total cash on hand and petty cash vouchers may or may not be equal to a fixed amount of petty cash fund at any given point of time.\ne. Requiring at least three bidders...", a: "d. Maintaining the petty cash fund under a Fluctuating Balance System..." },
+          { q: "5. The per transaction threshold for petty cash disbursements of a government entity is\na. P5,000\nb. P10,000\nc. P15,000\nd. No limit; sky is the limit.", a: "c. P15,000" },
+          { q: "6. A government agency shall prepare a bank reconciliation for each bank account maintained. Bank reconciliations are prepared using the\na. Bank to Book Method\nb. Book to Bank Method\nc. Adjusted Balance Method\nd. Any of these", a: "c. Adjusted Balance Method" },
+          { q: "7. If the adjusted balance of cash is less than the unadjusted balance per books and there are no other reconciling items or errors, the difference is most likely caused by\na. Credit memo\nb. Debit memo\nc. Deposits in transit\nd. Outstanding checks", a: "b. Debit memo" },
+          { q: "8. According to the GAM for NGAs, receivables are measured at\n[Initial] -> [Subsequent]\na. Fair value -> Amortized cost\nb. Fair value plus transaction costs -> Amortized cost\nc. Fair value minus transaction costs -> Amortized cost\nd. Fair value -> Fair value", a: "b. Fair value plus transaction costs -> Amortized cost" },
+          { q: "9. The subsequent changes in the fair value of an investment that is classified as available for sale are recognized in\na. surplus or deficit\nb. net assets or equity\nc. not recognized\nd. any of these as an accounting policy choice", a: "b. net assets or equity" },
+          { q: "10. According to the GAM for NGAs, the very purpose of derivatives is\na. risk management\nb. speculation\nc. risk incurrence\nd. a or b", a: "a. risk management" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 7,
+    title: "Chapter 7",
+    subtitle: "Inventories",
+    parts: [
+      {
+        id: "7-1",
+        title: "Problem 7-1: True or False",
+        cards: [
+          { q: "1. According to the GAM for NGAs, inventories of government entities are subsequently measured at net realizable value or current replacement cost depending on whether the inventory is classified as held for sale or held for distribution.", a: "False" },
+          { q: "2. According to the GAM for NGAs, purchases of machinery, equipment, furniture and fixtures and similar items below the P10,000 capitalization threshold for PPE are recorded as inventories.", a: "False" },
+          { q: "3. Relief goods, office supplies, equipment and furniture and fixture are items that may appropriately be recorded as inventories by a government entity.", a: "True" },
+          { q: "4. The GAM for NGAs allows government entities to use the FIFO cost flow formula.", a: "False" },
+          { q: "5. The GAM for NGAs allows government entities to use a periodic inventory system.", a: "False" },
+          { q: "6. The specific identification cost formula is not available for use by government entities, according to the GAM for NGAs.", a: "False" },
+          { q: "7. The Purchase Request (PR) form is prepared when end users request for the issuance of items of inventory that are available on stock.", a: "False" },
+          { q: "8. If the beginning balance of inventory is P50, the net purchases are P100 and the cost of goods sold is P30, the ending inventory must be P120.", a: "True" },
+          { q: "9. (Fact Pattern: Entity A sells eggs. Beg = 1 red egg (P2). Purchased = 1 brown egg (P3), 1 blue egg (P4). Sold brown egg).\n\nUnder the Specific identification cost formula, Entity A's cost of sale is P2.", a: "False" },
+          { q: "10. If the eggs are ordinarily interchangeable, Entity A's cost of sale is P2.5, assuming the sale occurred only after all the purchases were made.", a: "False" }
+        ]
+      },
+      {
+        id: "7-2",
+        title: "Problem 7-2: Multiple Choice",
+        cards: [
+          { q: "1. Entity A, a government entity, purchases inventories. To record a purchase, Entity A would likely debit the (an).\na. Inventory account\nb. Purchases Account\nc. Expense Account\nd. a or b", a: "a. Inventory account" },
+          { q: "2. Entity A, a government hospital, acquires medicines to be sold in its pharmacy. Entity A would record the medicines acquired as\na. Semi-Expendable Property\nb. Inventory Held for Consumption\nc. Inventory Held for Distribution\nd. Inventory Held for Sale", a: "d. Inventory Held for Sale" },
+          { q: "3. Entity A, a government entity, purchases relief goods which are to be held on standby, ready to be distributed when a calamity strikes. Entity A would most likely classify the goods purchased as\na. Inventory Held for Consumption\nb. Inventory Held for Distribution\nc. Purchases\nd. None of these, only a note disclosure shall be made", a: "b. Inventory Held for Distribution" },
+          { q: "4. According to the GAM for NGAs, this shall be used for large numbers of items of inventory that are ordinarily interchangeable.\na. Specific identification\nb. FIFO\nc. Weighted average cost applied in a period inventory system\nd. Weighted average cost applied in a perpetual inventory system\ne. Any of these as a matter of accounting policy choice", a: "d. Weighted average cost applied in a perpetual inventory system" },
+          { q: "5. This refers to the cost an entity would incur to acquire an asset on the reporting date.\na. Net realizable value\nb. Fair value\nc. Current replacement cost\nd. Present value", a: "c. Current replacement cost" },
+          { q: "6. Which of the following inventories of a government entity would be subsequently measured at the lower of cost and current replacement cost?\na. Inventories of rice that are held for sale\nb. Medicines being sold by a government-owned pharmacy\nc. Books to be distributed to students in public schools\nd. Forest products held for sale", a: "c. Books to be distributed to students in public schools" },
+          { q: "7. Which of the following events or transactions would not lead to the recognition of the cost of inventory as expense?\na. The inventory is written down.\nb. The inventory is distributed for free.\nc. The inventory is exchanged for dissimilar inventory.\nd. The inventory is consumed in the manufacturing process.", a: "d. The inventory is consumed in the manufacturing process." },
+          { q: "8. The accounting division of a government entity uses this record and monitor the movements and balances inventories.\na. Stock Card\nb. Stock Ledger Card\nc. Journal Entry\nd. Special Journal", a: "b. Stock Ledger Card" },
+          { q: "9. Which of the following statements correctly differentiates the Stock Card from the Stock Ledger Card?\na. The Stock Ledger Card is maintained by the Budget Division while the Stock Card is maintained by the Accounting Division.\nb. The Stock Card is subject to audit by the COA while the Stock Ledger Card is not.\nc. The Stock Card shows quantities only while the Stock Ledger Card shows monetary balances only.\nd. The Stock Card shows quantities only while the Stock Ledger Card shows quantities as well as monetary amounts.", a: "d. The Stock Card shows quantities only while the Stock Ledger Card shows quantities as well as monetary amounts." },
+          { q: "10. This document is prepared when end users request for the issuance of inventories that are available on stock.\na. Purchase Requisition Form\nb. Custodian Inventory Slip\nc. Purchase Order\nd. Requisition and Issue Slip", a: "d. Requisition and Issue Slip" }
+        ]
+      },
+      {
+        id: "7-3",
+        title: "Problem 7-3: Multiple Choice",
+        cards: [
+          { q: "1. Entity A, a government entity, purchases inventory to be held for sale in the ordinary course of activities. Which of the following is the correct entry, to record the purchase?\na. Merchandise Inventory / Account Payable\nb. Purchase / Accounts Payable\nc. a or b depending on the accounting policy being used\nd. none, a government entity cannot hold inventories for sale...", a: "a. Merchandise Inventory\n        Account Payable" },
+          { q: "2. Entity A, a government entity, distributed welfare goods to the intended recipients. The entry to recognize the event is\na. Cost of sales / Welfare Goods for Distribution\nb. Welfare Goods Expense / Welfare Goods for Distribution\nc. Distribution costs / Welfare Goods for Distribution\nd. None...", a: "b. Welfare Goods Expense\n        Welfare Goods for Distribution" },
+          { q: "3. At year-end, Entity A, a government entity, determines the following information:\n- Carrying amount of goods held for distribution - P100,000.\n- Net realizable value - P80,000.\n- Current replacement cost - P90,000.\nHow much of the carrying amount of the inventory is recognized as expense?\na. 10,000\nb. 20,000\nc. 90,000\nd. None of these", a: "a. 10,000" },
+          { q: "4. (Entity A Non-unique item Goods A)\nBeg Bal: 3,000 units @ P19.55 (P58,650)\nJan 6 Purch: 10,200 units @ P21.50 (P219,300)\nJan 26 Purch: 2,250 units @ P20.60 (P46,350)\nJan 7 Sales: 2,700 units\nJan 31 Sales: 7,200 units\n\nHow much is ending inventory?\na. 116,382\nb. 117,300\nc. 116,495\nd. Any of these.", a: "a. 116,382" },
+          { q: "5. (Continuation of Goods A)\nHow much is the cost of sale?\na. 207,805\nb. 207,918 (56,862 + 151,056)\nc. 207,000\nd. Any of these.", a: "b. 207,918 (56,862 + 151,056)" }
+        ]
+      },
+      {
+        id: "7-4",
+        title: "Problem 7-4: For Classroom Discussion",
+        cards: [
+          { q: "1. Entity A, a government entity, purchases furniture and fixtures amounting to P14,000. Entity A would most likely record the purchase as\na. Property, Plant and Equipment\nb. Inventory Held for Consumption\nc. Inventory Held for Manufacturing\nd. Semi-Expendable Property", a: "d. Semi-Expendable Property" },
+          { q: "2. Accountable forms such as pre-printed forms used in government transactions are most likely to be classified by a government entity as\na. Inventory Held for Consumption\nb. Inventory Held for Sale\nc. Semi-Expendable Property\nd. Not considered inventory, according to the GAM for NGAs", a: "a. Inventory Held for Consumption" },
+          { q: "3. Inventories are initially measured at cost and subsequently measured at\na. The Lower of Cost and Net realizable value for good s held for sale\nb. The Lower of Cost and Current replacement cost for goods held for distribution.\nc. a and b\nd. cost", a: "c. a and b" },
+          { q: "4. Which of the following cost formulas is not available for use by government entities?\na. Specific identification\nb. FIFO\nc. Weighted Average\nd. All of these are available", a: "b. FIFO" },
+          { q: "5. The GAM for NGAs requires the use of which of the following inventory systems?\na. Perpetual inventory system\nb. Periodic inventory system\nc. a or b\nd. none of these", a: "a. Perpetual inventory system" },
+          { q: "6. Government entities record purchases of inventories\na. in an inventory account\nb. in the Purchases account\nc. a or b\nd. as expenses", a: "a. in an inventory account" },
+          { q: "7. Which of the following may be included as cost of inventory?\na. freight-in under a freight collect, FOB destination sale term\nb. trade discounts\nc. cost of insurance while the goods are in transit\nd. advertisement cost that resulted to the resale of inventory purchased", a: "c. cost of insurance while the goods are in transit" },
+          { q: "8. Arrange the following in the sequence they are used in the requisition and receipt of inventories by a government entity\nI. Inspection and Acceptance Report (IAR)\nII. Disbursement Voucher (DV)\nIII. Purchase Request (PR)\nIV. Journal entry\nV. Purchase Order (PO).\nVI. Stock Card (SC)\na. III, V, I, VI, IV and II\nb. III, V, I, IV, VI and II\nc. III, V, I, II, VI and IV\nd. V, III, I, II, VI and IV", a: "a. III, V, I, VI, IV and II" },
+          { q: "9. This is maintained in the Property/Supply Division to record the movements of inventories.\na. Stock Card (SC)\nb. Property/Supply Card (PSC)\nc. Supplies Ledger Card (SLC)\nd. Magic Card (MC)", a: "a. Stock Card (SC)" },
+          { q: "10. This is used to report wasted materials, such as destroyed spare parts and other spoilages.\na. Wasted Stocks Card (WSC)\nb. Waste Materials Report\nc. Report on the Physical Count of Inventories\nd. Inventory Custodian Slip", a: "b. Waste Materials Report" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 8,
+    title: "Chapter 8",
+    subtitle: "Agriculture",
+    parts: [
+      {
+        id: "8-1",
+        title: "Problem 8-1: True or False",
+        cards: [
+          { q: "1. Living animals and plants are always accounted for biological assets.", a: "False" },
+          { q: "2. Biological assets are initially and subsequently measured at fair value less costs to sell.", a: "True" },
+          { q: "3. Agricultural produce is measured at fair value less costs to sell only at the point of harvest.", a: "True" },
+          { q: "4. An essential element of agricultural activity is the management of the biological transformation of biological assets.", a: "True" },
+          { q: "5. Entity A's dairy cattle gave birth to a calf. The fair value less costs to sell of the new born calf is P10,000. Entity A recognizes a gain of P10,000 from the initial recognition of the calf.", a: "True" },
+          { q: "6. A loss can arise from the initial measurement of a biological asset.", a: "True" },
+          { q: "7. Fair value is quoted price in an active market less transaction costs.", a: "False" },
+          { q: "8. Entity A acquires a biological asset for P100, equal to fair value, and incurs transaction cost of P10 on the purchase. If the asset's costs to sell is P20, Entity A will recognize a loss of P30 on the initial recognition of the purchased asset.", a: "True" },
+          { q: "9. Entity A recognizes a gain of P100 from the change in FVLCS of its biological assets during the period. If the change in FVLCS due to price change is P70, the change in FVLCS due to physical change must be P40.", a: "False" },
+          { q: "10. If there are more than one active markets for a biological asset, the entity shall use the price in the market expected to be used when determining fair value.", a: "True" }
+        ]
+      },
+      {
+        id: "8-2",
+        title: "Problem 8-2: Multiple Choice",
+        cards: [
+          { q: "1. According to the GAM for NGAs, a biological asset is\na. an animal or plant\nb. an asset used in farming\nc. a living animal or plant\nd. a harvested product", a: "c. a living animal or plant" },
+          { q: "2. The common features of agricultural activities include all of the following except\na. capability to change\nb. management of change\nc. measurement of change\nd. wind of change", a: "d. wind of change" },
+          { q: "3. Which of the following is an agricultural produce?\na. carabao\nb. harvested palay\nc. extra rice\nd. powdered milk", a: "b. harvested palay" },
+          { q: "4. According to the GAM for NGAs, biological assets are measured as follows:\n[Initial] -> [Subsequent]\na. fair value less cost to sell -> fair value less cost to sell\nb. cost -> cost less accumulated depreciation\nc. cost -> cost less accumulated depreciation and impairment losses\nd. fair value less costs to sell -> cost", a: "a. fair value less cost to sell (Initial)\n        fair value less cost to sell (Subsequent)" },
+          { q: "5. Which of the following are not considered costs to sell?\na. commissions to brokers\nb. levies by regulatory agencies and commodity exchanges\nc. transfer taxes and duties\nd. transport costs", a: "d. transport costs" },
+          { q: "6. According to the GAM for NGAs, if there is no active market for a biological asset\na. the entity shall measure the biological asset at cost less accumulated depreciation.\nb. the entity shall measure the biological asset at cost less accumulated depreciation and accumulated impairment losses.\nc. the entity shall use a contract price in determining the fair value.\nd. the entity shall estimate the market price using the guidance set forth in the GAM for NGAs.", a: "d. the entity shall estimate the market price using the guidance set forth in the GAM for NGAs." },
+          { q: "7. Agricultural produce after the point of harvest is accounted for as\na. Inventory\nb. PPE\nc. Prepaid assets\nd. Investment property", a: "a. Inventory" },
+          { q: "8. The carrying amount of a group of biological assets of Entity A is P100,000 before any year-end adjustment. If the year-end fair value is P120,000 while the year-end estimate of costs to sell is P5,000, which of the following statements is correct?\na. Entity A will recognize a gain of P15,000 in surplus or deficit.\nb. Entity A will recognize a gain of P15,000 directly in equity.\nc. Entity A will recognize a gain of P10,000 in surplus or deficit.\nd. Entity A will recognize a gain of P25,000 in surplus or deficit.", a: "a. Entity A will recognize a gain of P15,000 in surplus or deficit." },
+          { q: "9. Which of the following need not be disclosed in relation to the accounting for biological assets?\na. Consumable and bearer biological assets\nb. Mature and immature biological assets\nc. The amount of change in fair value less costs to sell due to physical changes and due to price changes\nd. The gain or loss on initial recognition of agricultural produce separately from that of biological assets", a: "d. The gain or loss on initial recognition of agricultural produce separately from that of biological assets" },
+          { q: "10. Entity A is determining the measurement of its biological assets at the end of the period. Entity A's biological assets consist of trees in a plantation forest. There is no separate active market for these trees. However, Entity A was able to gather the following information:\n- FVLCS of land, land improvements and trees as a package, P10M.\n- FVLCS of land, P8M.\n- FVLCS of land improvements, P500,000\n\nHow much is the valuation of the trees in Entity A's year-end statement of financial position?\na. P10,000,000\nb. P2,000,000\nc. P1,500,000\nd. P1,000,000", a: "c. P1,500,000" }
+        ]
+      },
+      {
+        id: "8-3",
+        title: "Problem 8-3: For Classroom Discussion",
+        cards: [
+          { q: "1. Living animals and plants are accounted for as biological assets\na. only if they are harvested for sale.\nb. only if they relate to agricultural activity.\nc. in all cases.\nd. all of these.", a: "b. only if they relate to agricultural activity." },
+          { q: "2. The essential element of an agricultural activity is\na. the management of the biological transformation of biological assets.\nb. the assets are alive.\nc. it involves harvesting activity.\nd. the conversion of raw materials into finished goods.", a: "a. the management of the biological transformation of biological assets." },
+          { q: "3. Which of the following is a biological asset?\na. Land used in farming\nb. Picked fruits\nc. Fruit cocktail\nd. Trees in a plantation forest", a: "d. Trees in a plantation forest" },
+          { q: "4. Which of the following statements is correct regarding the measurement of assets related to agricultural activities?\na. Biological assets are initially and subsequently measured at fair value.\nb. No gain or loss shall be recognized on the initial recognition of a biological asset.\nc. Agricultural produce is initially and subsequently measured at fair value less costs to sell.\nd. The gain or loss arising from the initial measurement of biological asset or agricultural produce is recognized in surplus or deficit.", a: "d. The gain or loss arising from the initial measurement of biological asset or agricultural produce is recognized in surplus or deficit." },
+          { q: "5. According to the GAM for NGAs, biological assets whose fair value cannot be reliably determined on initial recognition are measured as follows:\n[Initial] -> [Subsequent]\na. fair value less cost to sell -> fair value less cost to sell\nb. cost -> cost less accumulated depreciation\nc. cost -> cost less accumulated depreciation and impairment losses\nd. fair value less costs to sell -> cost", a: "c. cost (Initial)\n        cost less accumulated depreciation and impairment losses (Subsequent)" },
+          { q: "6. (Fact Pattern Active Market #1/#2)\nA group of Entity A's biological assets has a carrying amount of P100,000 before year-end adjustments.\nActive Market #1: Quoted price P130,000; Transport P10,000; Costs to sell P2,000.\nActive Market #2: Quoted price P135,000; Transport P12,000; Costs to sell P3,000.\n\nIf Entity A expects to transact in Active Market #1, how much is the fair value?\na. 130,000\nb. 120,000\nc. 118,000\nd. 123,000", a: "b. 120,000" },
+          { q: "7. (Continuation)\nIf Entity A expects to transact in Active Market #2, how much is the carrying amount of the biological assets in the year-end statement of financial position?\na. 135,000\nb. 132,000\nc. 120,000\nd. 123,000", a: "c. 120,000" },
+          { q: "8. (Continuation)\nIf Entity A expects to transact in Active Market #1, how much is the gain or loss from the year-end remeasurement?\na. 18,000\nb. 28,000\nc. 32,000\nd. 23,000", a: "a. 18,000" },
+          { q: "9. (Fact Pattern: 1-year old biological asset CA=P1,000)\nJuly 1: Acquired one 1-yr old for P1,100 (equal to FVLCS)\nOct 1: Newborn born (FVLCS=P500)\nDec 31 FVLCS: newborn=P600; 3mos=P800; 1yr=P1,200; 1.5yr=P1,500; 2yrs=P2,000.\n\nHow much is change in FVLCS due to price change?\na. 400\nb. 800\nc. 1,800\nd. 2,400", a: "a. 400" },
+          { q: "10. (Continuation)\nHow much is change in FVLCS due to physical change?\na. 600\nb. 800\nc. 1,600\nd. 1,800", a: "c. 1,600" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 9,
+    title: "Chapter 9",
+    subtitle: "Investment Property",
+    parts: [
+      {
+        id: "9-1",
+        title: "Problem 9-1: True or False",
+        cards: [
+          { q: "1. An entity shall capitalize as part of the cost of an investment property the operating losses incurred before the investment property achieves the planned level of occupancy.", a: "False" },
+          { q: "2. According to the GAM for NGAs, government entities may choose to use either the cost model or the fair value model to subsequently measure investment properties.", a: "False" },
+          { q: "3. According to the GAM for NGAs, an entity shall not depreciate an asset while it is classified as investment property.", a: "False" },
+          { q: "4. Recoverable amount is the lower of an asset's fair value less costs to sell and value in use.", a: "False" },
+          { q: "5. If an asset's recoverable amount exceeds its carrying amount, the asset is impaired.", a: "False" },
+          { q: "6. An investment property with carrying amount of P10 is determined to have a fair value less costs to sell of P7 and a value in use of P8. The impairment loss is P3.", a: "False" },
+          { q: "7. An investment property with carrying amount of P10 is sold for P7. Transaction costs on the sale amounted to P1. The loss on derecognition is P4.", a: "True" },
+          { q: "8. An investment property that was previously impaired is determined to have a new recoverable amount of P10. Right now, the asset's carrying amount is P7. However, if no impairment loss had been recognized in the prior year' the asset would have a carrying amount of P9 by now. The gain on reversal of impairment, therefore, is P1.", a: "False" },
+          { q: "9. According to the GAM for NGAs, a government entity shall, at each reporting date, determine the recoverable amount of an investment property and compare it with its carrying amount.", a: "False" },
+          { q: "10. An entity need not compute for the value in use of an asset if the entity has no reason to believe that the value in use exceeds the fair value less costs to sell.", a: "True" }
+        ]
+      },
+      {
+        id: "9-2",
+        title: "Problem 9-2: Multiple Choice",
+        cards: [
+          { q: "1. Which of the following is considered an investment property?\na. Owner-occupied property awaiting disposal.\nb. Property that is leased to another entity under a finance lease.\nc. Property held for use in the production or supply of goods or services or for administrative purposes.\nd. A building held by the entity under a finance lease and leased out under one or more operating leases on a commercial basis.", a: "d. A building held by the entity under a finance lease and leased out under one or more operating leases on a commercial basis." },
+          { q: "2. Which of the following would not be reported as investment property?\na. Property owned by the entity and leased out under one or more operating leases.\nb. Property head by the entity to be leased out under one or more operating leases.\nc. Real estate held with an undetermined future use.\nd. Property owned by the entity and leased out to another entity under a finance lease.", a: "d. Property owned by the entity and leased out to another entity under a finance lease." },
+          { q: "3. Which of the following costs may properly be included in the carrying amount of an investment property?\na. Start-up costs, such as opening costs.\nb. Operating losses incurred before the investment property achieves the planned level of occupancy.\nc. Abnormal amounts of wasted materials, labor or other resources incurred in constructing or developing the property.\nd. Accrued taxes prior to acquisition date that the entity assumes an obligation to pay.", a: "d. Accrued taxes prior to acquisition date that the entity assumes an obligation to pay." },
+          { q: "4. Entity A, a government entity, acquires a building to be leased out under various operating leases on commercial basis. Entity A incurs the following costs on the acquisition:\nPurchase price P10,000,000\nLegal services and transfer taxes P10,000\nRefurbishments before occupancy P30,000\nOccupancy permit fees P25,000\nProperty taxes after occupancy P8,000\nOpening costs P500,000\n\nThe entry to initially recognize the investment property in Entity A's books of account is", a: "a. Investment Property, Land 10,065,000\n        Cash Modified Disbursement System (MDS), Regular 10,065,000" },
+          { q: "5. During the period, Entity A, government entity, decides to use as an office one of its building that has previously been leased out under various operating leases on commercial basis.\nInvestment property - Building P1,000,000\nAccumulated depreciation 800,000\n\nAt the date of change in use, the fair value of the investment property is P250,000. How much is the gain (loss) on the transfer?\na. 50,000\nb. (50,000)\nc. 0\nd. A transfer is prohibited.", a: "c. 0\n(Note: Transfer to/from IP under Cost Model is made at carrying amount, so no gain/loss is recognized)" },
+          { q: "6. On January 1, 20x1, Entity A acquires a building to be held as investment property for a total cost of P1,500,000. The building is estimated to have a 30-year useful life and a 5% residual value. Entity A uses the straight-line method of depreciation. On December 31, 20x5, Entity A sells the building for P1,300,000. How much is gain (loss) on the sale?\na. 35,700\nb. 37,500\nc. 53,700\nd. 75,300", a: "b. 37,500" },
+          { q: "7. (Fact Pattern Impairment)\nCarrying amount P1,000,000\nFair value less costs to sell P900,000\nValue in use P880,000\nFollowing the impairment, Entity A revises its estimate of residual value to 5% of the recoverable amount and the remaining useful life to 10 years.\n\nHow much is the impairment loss?\na. 120,000\nb. 20,000\nc. 100,000\nd. 0", a: "c. 100,000" },
+          { q: "8. (Continuation)\nHow much is the annual depreciation after the impairment?\na. 85,500\nb. 90,000\nc. 85,000\nd. 95,000", a: "a. 85,500" },
+          { q: "9. (Continuation)\nFive years after the impairment, Entity A determines an indication that the impairment may no longer exist.\nFair value less costs to sell P800,000\nValue in use P700,000\nThe investment property would have a carrying amount of P600,000 by now if no impairment loss had been recognized in the past.\n\nHow much is the gain on the reversal of impairment?\na. 125,000\nb. 129,500\nc. 127,500\nd. 327,500", a: "c. 127,500" },
+          { q: "10. During the period, one of the buildings of Entity A, a government entity, was completely destroyed by fire. The building has a historical cost of P1,000,000 and an accumulated depreciation of P400,000. The building is insured for P700,000. Which of the following statements is correct?\na. Entity A reports a net gain of P300,000 from the event in its year-end financial statements.\nb. Entity A reports a net gain of P100,000 from the event in its year-end financial statements.\nc. Entity A recognizes a loss of P600,000 but no gain.\nd. Entity A shall treat the loss event and the insurance claim as separate events.", a: "d. Entity A shall treat the loss event and the insurance claim as separate events." }
+        ]
+      },
+      {
+        id: "9-3",
+        title: "Problem 9-3: For Classroom Discussion",
+        cards: [
+          { q: "1. Which of the following is an investment property?\na. Property held to provide a social service and which also generate cash inflows.\nb. Property held for strategic purposes.\nc. Property occupied by employees.\nd. Property that is being constructed or developed for future use as investment property.", a: "d. Property that is being constructed or developed for future use as investment property." },
+          { q: "2. Which of the following is not an investment property?\na. Land held for long-term capital appreciation rather than for short-term sale in the ordinary course of operations.\nb. Land held for a currently undetermined future use.\nc. A building owned by the entity (or held by the entity under a finance lease) and leased out under one or more operating leases on a commercial basis.\nd. Equipment held to be leased out under one or more operating leases on a commercial basis to external parties.", a: "d. Equipment held to be leased out under one or more operating leases on a commercial basis to external parties." },
+          { q: "3. According to the GAM for NGAs, government entities shall measure an investment property as follows:\n[Initial] -> [Subsequent]\na. cost -> Cost model or Fair value Model\nb. cost -> Cost Model\nc. fair value -> Fair value Model\nd. fair value -> Cost Model or Fair value Model", a: "b. cost (Initial)\n        Cost Model (Subsequent)" },
+          { q: "4. Investment property acquired through donation is initially measured\na. equal to the carrying amount in the donor's books\nb. at the cost to the donor\nc. at fair value on acquisition date\nd. equal to the costs incurred in transferring title of the investment property to the entity", a: "c. at fair value on acquisition date" },
+          { q: "5. An entity acquires investment property in exchange for a long-term noninterest-bearing note. Assuming all of the following are determinable with sufficient reliability but differ in amounts, which of them is most likely to be used in the initial measurement of the investment property?\na. cash price equivalent of the investment property\nb. cash price equivalent of the note payable\nc. present value of future cash flows on the note payable discounted at the current market rate\nd. face amount of note which is equal to the installment price", a: "a. cash price equivalent of the investment property" },
+          { q: "6. Entity A acquires an investment property for P1,000,000 cash. Additional costs incurred are as follows:\nRepairs and remodeling before occupancy, P50,000.\nLegal costs of transferring title to the property, P20,000.\nRepairs after occupancy, P15,000.\n\nThe investment property is estimated to have a remaining useful life of 10 years and a residual value equal to 5% of initial cost. Entity A uses the straight line method of depreciation. How much is the carrying amount of the investment property after one year?\na. 914,850\nb. 968,350\nc. 923,100\nd. 872,100", a: "b. 968,350" },
+          { q: "7. According to the GAM for NGAs, transfers to or from investment property shall be made only when there is a\na. change in management's intention\nb. change in use\nc. change in business model\nd. change in classification", a: "b. change in use" },
+          { q: "8. During the period, Entity A decides to lease out under various operating leases on commercial basis one of its buildings that has previously been used as office building.\nHistorical cost P1,000,000\nAccumulated depreciation 800,000\nAt the date of change in use, the fair value of the building is P250,000. Which of the following is the correct reclassification entry?", a: "a. Investment Property, Buildings 200,000\n        Accumulated Depreciation - Buildings 800,000\n        Buildings 1,000,000" },
+          { q: "9. (Fact Pattern Jan 1, 20x1 Impairment)\nOn January 1, 20x1, Entity A acquires a building to be held as investment property for a total cost of P1,500,000. The building is estimated to have a 30-year useful life and a 5% residual value. \nOn December 31, 20x5, Entity A determines that the building is impaired and makes the following estimates: FVLCS = P900,000; Value in use = P1,000,000.\n\nHow much is the impairment loss on December 31, 20x5?\na. 226,500\nb. 326,500\nc. 257,500\nd. 262,500", a: "d. 262,500" },
+          { q: "10. (Continuation)\nOn December 31, 2x10, Entity A determines an indication that the impairment loss recognized in the prior period may no longer exist. Entity A makes the following estimates: FVLCS = P1,100,000; Value in use = P1,050,000.\n\nHow much is the gain on the reversal of impairment?\na. 215,000\nb. 290,000\nc. 75,000\nd. 218,000", a: "a. 215,000" }
+        ]
+      }
+    ]
+  },
+  {
+    id: 10,
+    title: "Chapter 10",
+    subtitle: "Property, Plant and Equipment",
+    parts: [
+      {
+        id: "10-1",
+        title: "Problem 10-1: True or False",
+        cards: [
+          { q: "1. The capitalization threshold for items of PPE by government entities if P15,000, which is equal to the petty cash disbursement limit.", a: "True" },
+          { q: "2. Individual items of PPE with values below the capitalization threshold but work together as a group are recognized as PPE if the total cost of the group meets the capitalization threshold.", a: "True" },
+          { q: "3. Items below the capitalization threshold of PPE are recognized as Semi-Expendable Property – a separate class of PPE.", a: "False" },
+          { q: "4. According to the GAM for NGAs, trade discounts are excluded from the initial measurement of items of PPE but not cash discounts.", a: "False" },
+          { q: "5. The provision for decommissioning and restoration costs of an item of PPE is subsequently measured at amortized cost.", a: "True" },
+          { q: "6. According to the GAM for NGAs, government entities may choose either the cost model or the revaluation model to subsequently measure their PPE.", a: "False" },
+          { q: "7. Government entities record depreciation on a monthly basis.", a: "True" },
+          { q: "8. An item of PPE with historical cost of P10, accumulated depreciation of P5 and accumulated impairment losses of P1 is sold for P7. The gain on the sale is P2.", a: "False" },
+          { q: "9. Heritage assets are measured at cost. However, they are not subsequently depreciated, but subject to impairment.", a: "True" },
+          { q: "10. Infrastructure assets are accounted for in the same manner as the other items of PPE. However, infrastructure assets are generally assigned a residual value of zero.", a: "True" },
+          { q: "11. Reforestation projects are classified as land improvements.", a: "True" },
+          { q: "12. Entity A's equipment has a carrying amount of P10 before replacement of an old part. The old part has a carrying amount of P2. The cost of the replacement part is P5. The loss on replacement is P3.", a: "False" },
+          { q: "13. Entity A acquires an equipment in exchange for another equipment owned by Entity B. The carrying amount of Entity A's equipment is P10 while its fair value is P9. Entity B's equipment has a fair value of only P7. However, Entity B pays Entity A P2 for the difference. If the exchange has commercial substance, Entity A will recognize a loss of P1 on the exchange.", a: "True" },
+          { q: "14. Entity A acquires an item of PPE from an inter-agency transfer. Entity A will not recognize any gain or loss from this transaction.", a: "True" },
+          { q: "15. Government entities normally assign items of PPE a residual value of 15% of cost.", a: "False" }
+        ]
+      },
+      {
+        id: "10-2",
+        title: "Problem 10-2: Multiple Choice",
+        cards: [
+          { q: "1. Entity A acquires an equipment for P1M. The equipment is acquired not for active use in the production of goods but rather as a standby equipment that will only be used if the main equipment needs to be repaired. Does this equipment qualify for recognition as property, plant and equipment?", a: "a. Yes, all of the recognition criteria for a PPE are met." },
+          { q: "2. For government entities, the capitalization threshold for PPE is\na. P15,000 or more\nb. more than P15,000\nc. not less than P25,000\nd. at least P5,000", a: "a. P15,000 or more" },
+          { q: "3. According to the GAM for NGAs, cash discounts not taken on purchases of items of PPE are\na. included in the cost of PPE\nb. recognized as \"Other Losses\"\nc. ignored\nd. debited to the \"Purchase Discount Lost\" account", a: "b. recognized as \"Other Losses\"" },
+          { q: "4. According to the GAM for NGAs, estimates of decommissioning and restoration costs of an item of PPE are (choose the incorrect statement)\na. included in the initial cost of the item of PPE at the present value...\nb. credited to the \"other provisions\" account at their present value.\nc. included in the initial cost of an item of PPE but not subject to subsequent depreciation, although subject to amortization using the effective interest method.", a: "c. included in the initial cost of an item of PPE but not subject to subsequent depreciation, although subject to amortization using the effective interest method." },
+          { q: "5. Which of the following costs is not added to the cost of an item of PPE?\na. Costs of site preparation\nb. Initial delivery and handling costs\nc. Net disposal proceeds of samples generated during testing\nd. Employee benefits arising directly from the acquisition of PPE", a: "c. Net disposal proceeds of samples generated during testing" },
+          { q: "6. Entity A acquires 5 motor vehicles for a package price of P10M. In conjunction with the purchase, the supplier provides Entity A a promotional item of 1 motor vehicle which is not of the same type as those acquired. The fair value of the motor vehicle is P2M. Which of the following statements is correct?", a: "a. For individual costing purposes, the cost of each of the 5 motor vehicles is P1,600,000." },
+          { q: "7. Entity A acquires a building through self-construction (construction by administration). The initial cost of the building will most likely be based on which of the following?", a: "b. The costs of direct materials, direct labor and construction overhead, excluding wastages." },
+          { q: "8. Entity A acquires a building through self-construction. The construction costs incurred are\na. initially recorded in the Registries and recorded in the books of accounts only upon completion of the construction.\nb. initially recorded in the \"Construction in Progress\" account.\nc. recorded in the \"Buildings\" account in the period they arise.", a: "b. initially recorded in the \"Construction in Progress\" account." },
+          { q: "9. Entity A, a government entity, acquires an equipment for P1M on August 6, 20x1. The equipment's estimated useful life is 5 year. How much is the carrying amount of the equipment on December 31, 20x1?\na. 920,833\nb. 936,667\nc. 916,667\nd. 979,167", a: "a. 920,833" },
+          { q: "10. Which of the following assets would most likely not be assigned a residual value by a government entity?\na. A major part of an equipment\nb. A building held as investment property\nc. A major tool\nd. Infrastructure asset", a: "d. Infrastructure asset" },
+          { q: "11. Which of the following assets is generally not subject to depreciation?\na. Heritage assets\nb. Infrastructure assets\nc. Roads\nd. a and b", a: "a. Heritage assets" },
+          { q: "12. Which of the following is considered a heritage asset?\na. road networks\nb. museum\nc. bridges\nd. forest", a: "b. museum" },
+          { q: "13. Which of the following assets of a government entity is not subject to impairment?\na. Heritage assets\nb. Reforestation projects\nc. Idle land\nd. None of these", a: "d. None of these" },
+          { q: "14. A government entity derecognizes an item of PPE that is\na. idle\nb. fully depreciated\nc. unserviceable\nd. all of these", a: "c. unserviceable" },
+          { q: "15. The national government receives a P10M grant from a foreign government condition on the construction of a highway. According to the GAM for NGAs, when shall the national government recognize revenue from the grant?", a: "d. when the condition is satisfied" }
+        ]
+      },
+      {
+        id: "10-3",
+        title: "Problem 10-3: Multiple Choice",
+        cards: [
+          { q: "1. Entity A acquires a train on January 1, 20x1. Information on costs are as follows: Purchase price 9,000,000, Import duties 200,000, Cash discount not taken 100,000, Freight costs 800,000, Testing costs 300,000, Repairs after operational 600,000, Estimated dismantling costs 120,000.\n\nThe current market rate of interest on acquisition date 12%. The entry to recognize the train in the books of accounts is?", a: "a. Trains 10,212,440\n        Other Losses 100,000\n        Cash-Modified Disbursement System (MDS), Regular 10,300,000\n        Other Provisions 12,440" },
+          { q: "2. During the period Entity A starts the construction of a building by administration. Entity A acquires construction materials for P10M. the entry to record the transaction is", a: "a. Construction Materials Inventory 10,000,000\n        Account Payable 10,000,000" },
+          { q: "3. Entity A exchanged an equipment with Entity B. Entity A however, did not recognize any gain or loss on the exchange. Which of the following is a valid reason for this?", a: "c. The exchanged lacks commercial substance." },
+          { q: "4. Entity A receives a donation of land with fair value of P1M. The donor stipulated that the land shall only be used as a portion of a proposed highway. If in case the project is discontinued, Entity A shall return the land to the donor. When should Entity A recognize the land in its books of accounts?", a: "a. Upon receipt of the donation." },
+          { q: "5. During the year Entity A, an NGA, incurred interest of P200,000 on a loan taken to specifically finance the construction of a building. The proceeds of a loan were temporarily invested and earned interest income of P20,000. Which of the following entries best reflects the recognition of the interest in the books of accounts of Entity A?", a: "c. Construction in Progress-Buildings and Other Structures 180,000\n        Interest Payable 180,000" }
+        ]
+      },
+      {
+        id: "10-4",
+        title: "Problem 10-4: For Classroom Discussion",
+        cards: [
+          { q: "1. Which of the following is not one of the characteristics of property, plant and equipment?", a: "d. It is intended for resale in the ordinary course of operations." },
+          { q: "2. Which of the following does not result to the recognition of PPE?", a: "d. Acquisition of building for P10M intended to be leased out under various operating leases on commercial basis." },
+          { q: "3. Entity A acquires an equipment on account with the following terms: P500,000 list price, 20%, 10%, 2/10, n/30. Additional costs: Non-refundable purchase taxes P10,000, Installation costs P100,000, Estimated dismantling P20,000. Current market rate of interest is 10%.\n\nHow much is the initial cost of the equipment?", a: "b. 470,511\n(500,000 x 80% x 90% x 98%) + 10,000 + 100,000 + (20,000 x PV of 1 @10%, n=10)" },
+          { q: "4. Entity A acquires 5 motor vehicles for a package price of P10M. In construction with the purchase, the supplier provides Entity A a promotional item of 1 motor vehicle which is the same as those acquired. The fair value the motor vehicle is P2M. Which of the following statements is correct?", a: "b. For individual costing purposes, the cost of each motor vehicle acquired is P1,666,667." },
+          { q: "5. Entity A acquires a building by awarding a construction contract to a contractor. The initial cost of the building will most likely be based on which of the following?", a: "a. The contract price." },
+          { q: "6. Entity A exchange equipment with Entity B.\nEntity A: CA 85,000, FV 95,000\nEntity B: CA 130,000, FV 115,000\nCash paid by Entity A to Entity B 15,000\n\nIf the exchange has commercial substance, how much is the initial measurement of the equipment received by Entity A?", a: "b. 110,000 (95,000 + 15,000)" },
+          { q: "7. (Continuation)\nIf the exchange has commercial substance, how much is the gain (loss) recognized by Entity A in the exchange?", a: "a. 10,000 (95,000 - 85,000)" },
+          { q: "8. Entity A incurs costs in repairing an item of PPE. It is not clear whether the repair is a minor or major repair. Entity A shall", a: "a. recognize the repair costs as expense" },
+          { q: "9. Entity A, a government entity, acquires an equipment for P1M on August 26, 20x1. The equipment's estimated useful life is 5 years. How much is the accumulated depreciation of the equipment on December 31, 20x1?", a: "b. 63,333\nComputation: (1M x 95% x 4/60) = 63,333" },
+          { q: "10. At year-end, Entity A determines an indication that an equipment with carrying amount of P400,000 is impaired. Acquired 5 year earlier, useful life 10 years, 5% residual value. \nFair value less cost to sell P350,000, Replacement costs P700,000.\n\nHow much is the impairment loss assuming Entity A compute for the value in use using the Depreciable Replacement Cost Approach?", a: "b. 32,500" },
+          { q: "11. Assume the indication of impairment is physical damage to the equipment. Entity A estimates that it would cost P10,000 to restore the equipment's service potential to the level before the physical change. How much is the impairment loss under the Restoration Cost Approach?", a: "b. 42,500" },
+          { q: "12. Assume the indication of impairment is a significant decline in the expected output of the equipment, which Entity A estimates to be 10%. How much is the impairment loss under the Service Units Approach?", a: "c. 50,000" },
+          { q: "13. Which of the following statements is correct?", a: "d. Fully depreciated PPE are derecognized." },
+          { q: "14. Which of the following is derecognized?", a: "c. Unserviceable PPE" },
+          { q: "15. How do government entities account for borrowing costs?", a: "d. Choice (a) for the national government agencies; choice (b) for the national government." }
+        ]
+      }
+    ]
+  },
+  {
+    id: 11,
+    title: "Chapter 11",
+    subtitle: "Intangible Assets",
+    parts: [
+      {
+        id: "11-1",
+        title: "Problem 11-1: True or False",
+        cards: [
+          { q: "1. If it is not clear whether an expenditure is a research or a development cost, it is treated as development cost.", a: "False" },
+          { q: "2. The development cost of an internally generate intangible asset may be capitalized if certain conditions are met.", a: "True" },
+          { q: "3. A government entity does not amortize intangible assets.", a: "False" },
+          { q: "4. Government entities amortize all of their intangible assets over a period of 2 to 10 years, unless a more appropriate estimate of useful life is available.", a: "False" },
+          { q: "5. For subsequent measurement, government entities classify intangible assets into those with finite and indefinite useful lives, similar to business entities.", a: "True" },
+          { q: "6. Government entities normally assign their intangible assets a residual value of 5% of cost.", a: "False" },
+          { q: "7. Subsequent expenditures on recognized intangible assets are generally expensed unless it is clear that the expenditures meet the recognition criteria for intangible assets.", a: "True" },
+          { q: "8. A government entity acquires an intangible asset with indefinite useful life for P100. Assuming the entity uses the maximum amortization period for intangible assets under the GAM for NGAs, the appropriate annual amortization expense on the intangible asset is P10.", a: "False" },
+          { q: "9. The amortization of an intangible asset is credited directly to the intangible asset account, according to the GAM for NGAs.", a: "False" },
+          { q: "10. An entity determines an indication of impairment for the intangible asset with carrying amount of P100. The entity calculates a fair value less costs to sell of P90 and a value in use of P105. The impairment loss is P5.", a: "False" }
+        ]
+      },
+      {
+        id: "11-2",
+        title: "Problem 11-2: Multiple Choice",
+        cards: [
+          { q: "1. In which of the following instances is an asset not considered to be identifiable?", a: "d. The asset can only be transferred if the entity is liquidated." },
+          { q: "2. Which of the following is most likely to be recognized as intangible asset by a government entity?\na. Internally generated brand\nb. Subsequent expenditure on a copyright\nc. Development costs incurred in internally generating a patent\nd. Publishing title acquired as a donation", a: "d. Publishing title acquired as a donation" },
+          { q: "3. Subsequent expenditures on recognized intangible assets are", a: "b. generally expensed, unless they meet the definition of an intangible asset and the asset recognition criteria." },
+          { q: "4. According to the GAM for NGAs, government entities shall use this measurement model in subsequently measuring intangible assets.", a: "a. Cost model" },
+          { q: "5. Intangible assets held by government entities are measured as follows:\n[Initial] -> [Subsequent]", a: "a. cost -> cost less accumulated amortization and impairment losses" },
+          { q: "6. The default amortization method for intangible assets with finite useful life is", a: "a. straight line method" },
+          { q: "7. Which of the following statements is incorrect regarding the accounting for impairment of intangible assets under the GAM for NGAs?", a: "d. Intangible assets are subject to amortization using the straight line method over a period of 2 to 10 years but are not subject to impairment." },
+          { q: "8. On December 1, 20x1, Entity A acquired a computed software for P1,000,000 and incurred various costs. Total capitalizable cost is P1,200,000.\n\nThe entry to initially recognize the software is", a: "a. Computer Software 1,200,000\n        Cash-Modified Disbursement System (MDS), Regular 1,200,000" },
+          { q: "9. (Continuation) The software's useful life is 5 years.\n\nEntry to recognize the amortization expense for the current year is", a: "c. Amortization-Intangible Assets 20,000\n        Accumulated Amortization-Computer Software 20,000\n(1,200,000 / 5 yrs) x 1/12 = 20,000" },
+          { q: "10. (Continuation) On December 31, 20x2, Entity A assesses an indication impairment and makes the following estimates:\nFair value less costs to sell P700,000\nValue in use P800,000\n\nThe entry to recognize the event is", a: "a. Impairment Loss-Intangible Assets 140,000\n        Accumulated Impairment Losses-Computer Software 140,000" }
+        ]
+      },
+      {
+        id: "11-3",
+        title: "Problem 11-3: For Classroom Discussion",
+        cards: [
+          { q: "1. Which of the following is not one of the essential an intangible asset?", a: "d. Held for use in the production or supply of goods" },
+          { q: "2. An intangible asset is identifiable if it\na. is separable\nb. arises from binding arrangements\nc. is a non-monetary asset without physical substance.\nd. a or b", a: "d. a or b" },
+          { q: "3. Which of the following is an indicator of control?", a: "d. all of these." },
+          { q: "4. Which of the following is most likely not an intangible asset?\na. Computer\nb. Trademark\nc. Acquired import quota\nd. Customer list", a: "a. Computer" },
+          { q: "5. A purchased intangible asset is initially measured at", a: "a. cost" },
+          { q: "6. The development costs of an internally generated intangible asset can be capitalized if certain conditions are met. Which of the following is not one of those conditions?", a: "d. Existence of similar assets in the market or economic environment where the entity operates." },
+          { q: "7. Internally generated brands, mastheads, publishing titles, lists of users of a service, and items similar in substance are not recognized as intangible assets because", a: "c. these cannot be distinguished from the cost of developing the entity's operations as a whole." },
+          { q: "8. Government entities normally assign their intangible assets a residual value of", a: "d. zero" },
+          { q: "9. Which of the following intangible assets is not amortized?\na. Intangible asset with infinite useful life\nb. Intangible asset with finite useful life\nc. All intangible assets held by a government entity\nd. Intangible asset not yet available for use", a: "d. Intangible asset not yet available for use" },
+          { q: "10. An entity shall test for impairment an intangible asset with finite useful life", a: "a. only when an indication of impairment exists." }
+        ]
+      }
+    ]
+  }
+];
+
+// --- CUSTOM CSS ---
+const globalStyles = `
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+  .flashcard-inner {
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+  }
+  @keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0px); }
+  }
+  .animate-float {
+    animation: float 3s ease-in-out infinite;
+  }
+`;
+
+export default function App() {
+  const [activeChapter, setActiveChapter] = useState(null);
+  const [activePart, setActivePart] = useState(null);
+
+  // Helper function to handle navigation breadcrumbs
+  const goHome = () => {
+    setActiveChapter(null);
+    setActivePart(null);
+  };
+
+  const goToChapter = () => {
+    setActivePart(null);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-red-50 to-rose-100 font-sans text-gray-800">
+      <style>{globalStyles}</style>
+
+      {/* Header & Breadcrumbs */}
+      <header className="bg-white/70 backdrop-blur-md shadow-sm border-b border-pink-100 sticky top-0 z-20">
+        <div className="max-w-5xl mx-auto px-4 py-3 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          
+          {/* Logo Area */}
+          <div 
+            className="flex items-center gap-2 cursor-pointer group w-fit"
+            onClick={goHome}
+          >
+            <div className="bg-rose-400 p-2 rounded-xl text-white group-hover:bg-rose-500 transition-colors shadow-sm">
+              <Sparkles size={20} className="sm:w-6 sm:h-6" />
+            </div>
+            <div>
+              <h1 className="font-bold text-lg sm:text-xl text-rose-600 leading-tight">CPA Reviewer</h1>
+              <p className="text-[10px] sm:text-xs text-rose-400 font-medium tracking-wider uppercase">For my Love ❤️</p>
+            </div>
+          </div>
+
+          {/* Breadcrumb Navigation */}
+          {(activeChapter || activePart) && (
+            <div className="flex items-center text-xs sm:text-sm font-medium text-gray-500 bg-white/50 px-3 py-1.5 rounded-full border border-rose-100 w-fit">
+              <button onClick={goHome} className="hover:text-rose-500 transition-colors flex items-center">
+                <Home size={14} className="mr-1" />
+                Home
+              </button>
+              
+              {activeChapter && (
+                <>
+                  <ChevronRight size={14} className="mx-1 text-gray-300" />
+                  <button 
+                    onClick={goToChapter} 
+                    className={`transition-colors ${!activePart ? 'text-rose-500 font-bold' : 'hover:text-rose-500'}`}
+                  >
+                    {activeChapter.title}
+                  </button>
+                </>
+              )}
+              
+              {activePart && (
+                <>
+                  <ChevronRight size={14} className="mx-1 text-gray-300" />
+                  <span className="text-rose-500 font-bold truncate max-w-[100px] sm:max-w-[200px]">
+                    {activePart.title.split(':')[0]}
+                  </span>
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+        {!activeChapter ? (
+          <ChapterSelection onSelectChapter={setActiveChapter} />
+        ) : !activePart ? (
+          <PartSelection chapter={activeChapter} onSelectPart={setActivePart} />
+        ) : (
+          <FlashcardViewer chapter={activeChapter} part={activePart} onFinish={goToChapter} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+// --- SCREEN 1: CHAPTER SELECTION ---
+function ChapterSelection({ onSelectChapter }) {
+  return (
+    <div className="space-y-8 animate-in fade-in zoom-in duration-500">
+      <div className="text-center space-y-3 sm:space-y-4 my-6 sm:my-8">
+        <div className="inline-flex bg-white p-3 sm:p-4 rounded-full shadow-md animate-float mb-2">
+          <Heart className="text-rose-400 w-8 h-8 sm:w-10 sm:h-10" fill="#fb7185" />
+        </div>
+        <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-800 tracking-tight px-2">
+          Study Time, Future CPA!
+        </h2>
+        <p className="text-gray-600 max-w-xl mx-auto text-sm sm:text-base px-4">
+          Inayos ko na per part 'yung review materials natin. Pili ka na ng <span className="font-bold text-rose-500">Chapter</span> sa baba para mag-simula. Kayang-kaya mo 'yan!
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {flashcardsData.map((chap) => (
+          <button
+            key={chap.id}
+            onClick={() => onSelectChapter(chap)}
+            className="group relative bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm border border-rose-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-left overflow-hidden flex flex-col h-full"
+          >
+            <div className="absolute top-0 right-0 bg-rose-50 w-24 h-24 sm:w-32 sm:h-32 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+            
+            <div className="relative z-10 flex flex-col h-full">
+              <div className="bg-rose-100 text-rose-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center mb-3 sm:mb-4 shadow-sm group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                <BookOpen size={20} className="sm:w-6 sm:h-6" />
+              </div>
+              <h3 className="font-bold text-lg sm:text-xl text-gray-800 mb-1">{chap.title}</h3>
+              <p className="text-xs sm:text-sm text-gray-500 mb-6 flex-grow leading-relaxed">{chap.subtitle}</p>
+              
+              <div className="flex items-center justify-between mt-auto">
+                <span className="text-[10px] sm:text-xs font-bold text-rose-400 bg-rose-50 px-2 sm:px-3 py-1 rounded-full">
+                  {chap.parts.length} Parts
+                </span>
+                <ArrowRight size={16} className="text-rose-300 group-hover:text-rose-500 group-hover:translate-x-1 transition-all" />
+              </div>
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// --- SCREEN 2: PART SELECTION ---
+function PartSelection({ chapter, onSelectPart }) {
+  // Count total cards in chapter
+  const totalCards = chapter.parts.reduce((sum, part) => sum + part.cards.length, 0);
+
+  return (
+    <div className="max-w-3xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+      
+      <div className="mb-6 sm:mb-8 text-center bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-rose-100 relative overflow-hidden">
+        <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-rose-300 to-pink-400"></div>
+        <h2 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">{chapter.title}</h2>
+        <p className="text-gray-500 text-sm sm:text-base font-medium mb-4">{chapter.subtitle}</p>
+        <span className="inline-block bg-rose-50 text-rose-500 text-xs sm:text-sm font-bold px-4 py-1.5 rounded-full">
+          Total of {totalCards} Flashcards
+        </span>
+      </div>
+
+      <div className="space-y-3 sm:space-y-4">
+        <h3 className="text-lg font-bold text-gray-700 ml-2 mb-2 flex items-center gap-2">
+          <List size={20} className="text-rose-400" />
+          Select a Problem to review:
+        </h3>
+        
+        {chapter.parts.map((part) => (
+          <button
+            key={part.id}
+            onClick={() => onSelectPart(part)}
+            className="w-full flex items-center justify-between bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-rose-50 hover:border-rose-200 hover:shadow-md transition-all group active:scale-[0.98]"
+          >
+            <div className="text-left pr-4">
+              <h4 className="font-bold text-gray-800 text-sm sm:text-base mb-1 group-hover:text-rose-600 transition-colors">
+                {part.title}
+              </h4>
+              <p className="text-xs sm:text-sm text-gray-400">
+                {part.cards.length} questions
+              </p>
+            </div>
+            <div className="bg-rose-50 p-2 sm:p-3 rounded-full text-rose-400 group-hover:bg-rose-500 group-hover:text-white transition-colors">
+              <ArrowRight size={18} />
+            </div>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// --- SCREEN 3: FLASHCARD VIEWER ---
+function FlashcardViewer({ chapter, part, onFinish }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isFlipped, setIsFlipped] = useState(false);
+
+  const cards = part.cards;
+
+  useEffect(() => {
+    setIsFlipped(false);
+  }, [currentIndex]);
+
+  const handleNext = () => {
+    if (currentIndex < cards.length - 1) {
+      setIsFlipped(false);
+      setTimeout(() => setCurrentIndex(prev => prev + 1), 150);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setIsFlipped(false);
+      setTimeout(() => setCurrentIndex(prev => prev - 1), 150);
+    }
+  };
+
+  const progress = ((currentIndex + 1) / cards.length) * 100;
+
+  return (
+    <div className="max-w-2xl mx-auto flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-500">
+      
+      {/* Title & Progress bar */}
+      <div className="w-full mb-6 sm:mb-8 text-center px-2">
+        <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1 leading-tight">{part.title}</h2>
+        <p className="text-xs sm:text-sm text-gray-500 mb-6">{chapter.title}</p>
+        
+        <div className="flex items-center justify-between text-xs sm:text-sm font-semibold text-rose-400 mb-2 px-1">
+          <span>Card {currentIndex + 1} of {cards.length}</span>
+          <span>{Math.round(progress)}% Complete</span>
+        </div>
+        <div className="w-full bg-rose-100 rounded-full h-2 sm:h-2.5">
+          <div 
+            className="bg-rose-400 h-2 sm:h-2.5 rounded-full transition-all duration-500 ease-out" 
+            style={{ width: `${progress}%` }}
+          ></div>
+        </div>
+      </div>
+
+      {/* The Flashcard */}
+      <div 
+        className="w-full aspect-[4/3] sm:aspect-[3/2] perspective-1000 cursor-pointer group mb-6 sm:mb-8"
+        onClick={() => setIsFlipped(!isFlipped)}
+      >
+        <div className={`flashcard-inner relative w-full h-full transform-style-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
+          
+          {/* Front (Question) */}
+          <div className="absolute inset-0 backface-hidden bg-white rounded-2xl sm:rounded-3xl shadow-lg border-2 border-transparent group-hover:border-rose-100 p-6 sm:p-8 flex flex-col items-center justify-center text-center transition-colors">
+            <span className="absolute top-4 left-4 sm:top-6 sm:left-6 text-[10px] sm:text-xs font-bold tracking-widest text-gray-300 uppercase">Question</span>
+            <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+               <RotateCcw size={18} className="text-gray-300 group-hover:text-rose-300 transition-colors sm:w-5 sm:h-5" />
+            </div>
+            
+            <p className="text-base sm:text-lg md:text-xl text-gray-700 font-medium leading-relaxed whitespace-pre-wrap overflow-y-auto w-full max-h-[70%]">
+              {cards[currentIndex].q}
+            </p>
+
+            <span className="absolute bottom-4 sm:bottom-6 text-xs sm:text-sm text-rose-300 font-medium animate-pulse">
+              Tap to reveal answer
+            </span>
+          </div>
+
+          {/* Back (Answer) */}
+          <div className="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-rose-400 to-pink-500 rounded-2xl sm:rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col items-center justify-center text-center text-white">
+            <span className="absolute top-4 left-4 sm:top-6 sm:left-6 text-[10px] sm:text-xs font-bold tracking-widest text-rose-200 uppercase">Answer</span>
+            <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
+              <Heart size={18} className="text-rose-200 sm:w-5 sm:h-5" fill="currentColor" />
+            </div>
+            
+            <p className="text-xl sm:text-2xl md:text-3xl font-bold whitespace-pre-wrap leading-tight overflow-y-auto max-h-[80%] w-full">
+              {cards[currentIndex].a}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="flex items-center gap-3 sm:gap-6 w-full justify-center px-2">
+        <button
+          onClick={handlePrev}
+          disabled={currentIndex === 0}
+          className="flex-1 max-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full text-sm sm:text-base font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-white text-gray-600 hover:bg-gray-50 hover:shadow-sm active:scale-95 border border-gray-200"
+        >
+          <ArrowLeft size={16} className="sm:w-5 sm:h-5" />
+          Prev
+        </button>
+        
+        <button
+          onClick={handleNext}
+          disabled={currentIndex === cards.length - 1}
+          className="flex-1 max-w-[140px] flex items-center justify-center gap-2 px-4 sm:px-6 py-3 sm:py-3.5 rounded-full text-sm sm:text-base font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed bg-rose-500 text-white hover:bg-rose-600 hover:shadow-md hover:shadow-rose-200 active:scale-95"
+        >
+          Next
+          <ArrowRight size={16} className="sm:w-5 sm:h-5" />
+        </button>
+      </div>
+      
+      {currentIndex === cards.length - 1 && (
+        <div className="mt-8 text-center animate-in fade-in zoom-in duration-500 bg-white p-6 rounded-3xl border border-rose-100 shadow-sm w-full max-w-sm">
+          <div className="bg-rose-100 w-12 h-12 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Sparkles className="text-rose-500" size={24} />
+          </div>
+          <p className="text-gray-800 font-bold mb-1 text-lg">Galing! Natapos mo 'tong part!</p>
+          <p className="text-sm text-gray-500 mb-4">You're one step closer to becoming a CPA.</p>
+          <button 
+            onClick={onFinish}
+            className="w-full bg-rose-50 text-rose-600 font-bold py-2.5 rounded-xl hover:bg-rose-100 transition-colors"
+          >
+            Back to Problems
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
